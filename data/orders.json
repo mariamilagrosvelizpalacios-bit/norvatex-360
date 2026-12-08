@@ -1,0 +1,902 @@
+[
+  {
+    "id": "PED001",
+    "client": "CLI001",
+    "date": "2026-07-02",
+    "due": "2026-07-16",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX001",
+        "name": "Polyalgodón",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 1,
+        "meters": 80,
+        "price": 6.5
+      },
+      {
+        "id": "L2",
+        "product": "TEX004",
+        "name": "Gabardina",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 2,
+        "meters": 60,
+        "price": 11
+      }
+    ]
+  },
+  {
+    "id": "PED002",
+    "client": "CLI002",
+    "date": "2026-07-04",
+    "due": "2026-07-18",
+    "status": "Listo para entrega",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX002",
+        "name": "Rib",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 2,
+        "meters": 50,
+        "price": 8
+      }
+    ]
+  },
+  {
+    "id": "PED003",
+    "client": "CLI003",
+    "date": "2026-07-06",
+    "due": "2026-07-20",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX003",
+        "name": "Win/Dray",
+        "color": "Crudo",
+        "design": "Personalizado",
+        "rolls": 3,
+        "meters": 80,
+        "price": 7.5
+      }
+    ]
+  },
+  {
+    "id": "PED004",
+    "client": "CLI004",
+    "date": "2026-07-08",
+    "due": "2026-07-22",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX004",
+        "name": "Gabardina",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 4,
+        "meters": 60,
+        "price": 11
+      }
+    ]
+  },
+  {
+    "id": "PED005",
+    "client": "CLI005",
+    "date": "2026-08-02",
+    "due": "2026-08-16",
+    "status": "Listo para entrega",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX005",
+        "name": "Busapima licrada",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 5,
+        "meters": 80,
+        "price": 10.5
+      },
+      {
+        "id": "L2",
+        "product": "TEX008",
+        "name": "Popelina algodón importada",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 1,
+        "meters": 100,
+        "price": 5.5
+      }
+    ]
+  },
+  {
+    "id": "PED006",
+    "client": "CLI006",
+    "date": "2026-08-04",
+    "due": "2026-08-18",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX006",
+        "name": "Popelina licrada C/E",
+        "color": "Rojo",
+        "design": "Personalizado",
+        "rolls": 1,
+        "meters": 80,
+        "price": 9.5
+      }
+    ]
+  },
+  {
+    "id": "PED007",
+    "client": "CLI007",
+    "date": "2026-08-06",
+    "due": "2026-08-20",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX007",
+        "name": "Filafil importado",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 2,
+        "meters": 80,
+        "price": 8.5
+      }
+    ]
+  },
+  {
+    "id": "PED008",
+    "client": "CLI008",
+    "date": "2026-08-08",
+    "due": "2026-08-22",
+    "status": "Listo para entrega",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX008",
+        "name": "Popelina algodón importada",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 3,
+        "meters": 100,
+        "price": 5.5
+      }
+    ]
+  },
+  {
+    "id": "PED009",
+    "client": "CLI009",
+    "date": "2026-08-10",
+    "due": "2026-08-24",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX009",
+        "name": "Lino importado",
+        "color": "Crudo",
+        "design": "Personalizado",
+        "rolls": 4,
+        "meters": 60,
+        "price": 12
+      },
+      {
+        "id": "L2",
+        "product": "TEX002",
+        "name": "Rib",
+        "color": "Rojo",
+        "design": "Personalizado",
+        "rolls": 5,
+        "meters": 50,
+        "price": 8
+      }
+    ]
+  },
+  {
+    "id": "PED010",
+    "client": "CLI010",
+    "date": "2026-08-12",
+    "due": "2026-08-26",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX010",
+        "name": "Licrado a rayas",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 5,
+        "meters": 80,
+        "price": 10
+      }
+    ]
+  },
+  {
+    "id": "PED011",
+    "client": "CLI011",
+    "date": "2026-09-02",
+    "due": "2026-09-16",
+    "status": "Listo para entrega",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX001",
+        "name": "Polyalgodón",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 1,
+        "meters": 80,
+        "price": 6.5
+      }
+    ]
+  },
+  {
+    "id": "PED012",
+    "client": "CLI012",
+    "date": "2026-09-04",
+    "due": "2026-09-18",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX002",
+        "name": "Rib",
+        "color": "Rojo",
+        "design": "Personalizado",
+        "rolls": 2,
+        "meters": 50,
+        "price": 8
+      }
+    ]
+  },
+  {
+    "id": "PED013",
+    "client": "CLI013",
+    "date": "2026-09-06",
+    "due": "2026-09-20",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX003",
+        "name": "Win/Dray",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 3,
+        "meters": 80,
+        "price": 7.5
+      },
+      {
+        "id": "L2",
+        "product": "TEX006",
+        "name": "Popelina licrada C/E",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 4,
+        "meters": 80,
+        "price": 9.5
+      }
+    ]
+  },
+  {
+    "id": "PED014",
+    "client": "CLI014",
+    "date": "2026-09-08",
+    "due": "2026-09-22",
+    "status": "Listo para entrega",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX004",
+        "name": "Gabardina",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 4,
+        "meters": 60,
+        "price": 11
+      }
+    ]
+  },
+  {
+    "id": "PED015",
+    "client": "CLI015",
+    "date": "2026-09-10",
+    "due": "2026-09-24",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX005",
+        "name": "Busapima licrada",
+        "color": "Crudo",
+        "design": "Personalizado",
+        "rolls": 5,
+        "meters": 80,
+        "price": 10.5
+      }
+    ]
+  },
+  {
+    "id": "PED016",
+    "client": "CLI016",
+    "date": "2026-09-12",
+    "due": "2026-09-26",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX006",
+        "name": "Popelina licrada C/E",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 1,
+        "meters": 80,
+        "price": 9.5
+      }
+    ]
+  },
+  {
+    "id": "PED017",
+    "client": "CLI017",
+    "date": "2026-09-14",
+    "due": "2026-09-28",
+    "status": "Listo para entrega",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX007",
+        "name": "Filafil importado",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 2,
+        "meters": 80,
+        "price": 8.5
+      },
+      {
+        "id": "L2",
+        "product": "TEX010",
+        "name": "Licrado a rayas",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 3,
+        "meters": 80,
+        "price": 10
+      }
+    ]
+  },
+  {
+    "id": "PED018",
+    "client": "CLI018",
+    "date": "2026-10-02",
+    "due": "2026-10-16",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX008",
+        "name": "Popelina algodón importada",
+        "color": "Rojo",
+        "design": "Personalizado",
+        "rolls": 3,
+        "meters": 100,
+        "price": 5.5
+      }
+    ]
+  },
+  {
+    "id": "PED019",
+    "client": "CLI019",
+    "date": "2026-10-04",
+    "due": "2026-10-18",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX009",
+        "name": "Lino importado",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 4,
+        "meters": 60,
+        "price": 12
+      }
+    ]
+  },
+  {
+    "id": "PED020",
+    "client": "CLI020",
+    "date": "2026-10-06",
+    "due": "2026-10-20",
+    "status": "Listo para entrega",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX010",
+        "name": "Licrado a rayas",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 5,
+        "meters": 80,
+        "price": 10
+      }
+    ]
+  },
+  {
+    "id": "PED021",
+    "client": "CLI001",
+    "date": "2026-10-08",
+    "due": "2026-10-22",
+    "status": "Recibido",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX001",
+        "name": "Polyalgodón",
+        "color": "Crudo",
+        "design": "Personalizado",
+        "rolls": 1,
+        "meters": 80,
+        "price": 6.5
+      },
+      {
+        "id": "L2",
+        "product": "TEX004",
+        "name": "Gabardina",
+        "color": "Rojo",
+        "design": "Personalizado",
+        "rolls": 2,
+        "meters": 60,
+        "price": 11
+      }
+    ]
+  },
+  {
+    "id": "PED022",
+    "client": "CLI002",
+    "date": "2026-10-10",
+    "due": "2026-10-24",
+    "status": "Confirmado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX002",
+        "name": "Rib",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 2,
+        "meters": 50,
+        "price": 8
+      }
+    ]
+  },
+  {
+    "id": "PED023",
+    "client": "CLI003",
+    "date": "2026-10-12",
+    "due": "2026-10-26",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX003",
+        "name": "Win/Dray",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 3,
+        "meters": 80,
+        "price": 7.5
+      }
+    ]
+  },
+  {
+    "id": "PED024",
+    "client": "CLI004",
+    "date": "2026-10-14",
+    "due": "2026-10-28",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX004",
+        "name": "Gabardina",
+        "color": "Rojo",
+        "design": "Personalizado",
+        "rolls": 4,
+        "meters": 60,
+        "price": 11
+      }
+    ]
+  },
+  {
+    "id": "PED025",
+    "client": "CLI005",
+    "date": "2026-10-16",
+    "due": "2026-10-30",
+    "status": "Cancelado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX005",
+        "name": "Busapima licrada",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 5,
+        "meters": 80,
+        "price": 10.5
+      },
+      {
+        "id": "L2",
+        "product": "TEX008",
+        "name": "Popelina algodón importada",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 1,
+        "meters": 100,
+        "price": 5.5
+      }
+    ]
+  },
+  {
+    "id": "PED026",
+    "client": "CLI006",
+    "date": "2026-10-18",
+    "due": "2026-11-01",
+    "status": "Recibido",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX006",
+        "name": "Popelina licrada C/E",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 1,
+        "meters": 80,
+        "price": 9.5
+      }
+    ]
+  },
+  {
+    "id": "PED027",
+    "client": "CLI007",
+    "date": "2026-10-20",
+    "due": "2026-11-03",
+    "status": "Confirmado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX007",
+        "name": "Filafil importado",
+        "color": "Crudo",
+        "design": "Personalizado",
+        "rolls": 2,
+        "meters": 80,
+        "price": 8.5
+      }
+    ]
+  },
+  {
+    "id": "PED028",
+    "client": "CLI008",
+    "date": "2026-11-02",
+    "due": "2026-11-16",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX008",
+        "name": "Popelina algodón importada",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 3,
+        "meters": 100,
+        "price": 5.5
+      }
+    ]
+  },
+  {
+    "id": "PED029",
+    "client": "CLI009",
+    "date": "2026-11-04",
+    "due": "2026-11-18",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX009",
+        "name": "Lino importado",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 4,
+        "meters": 60,
+        "price": 12
+      },
+      {
+        "id": "L2",
+        "product": "TEX002",
+        "name": "Rib",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 5,
+        "meters": 50,
+        "price": 8
+      }
+    ]
+  },
+  {
+    "id": "PED030",
+    "client": "CLI010",
+    "date": "2026-11-06",
+    "due": "2026-11-20",
+    "status": "Cancelado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX010",
+        "name": "Licrado a rayas",
+        "color": "Rojo",
+        "design": "Personalizado",
+        "rolls": 5,
+        "meters": 80,
+        "price": 10
+      }
+    ]
+  },
+  {
+    "id": "PED031",
+    "client": "CLI011",
+    "date": "2026-11-08",
+    "due": "2026-11-22",
+    "status": "Recibido",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX001",
+        "name": "Polyalgodón",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 1,
+        "meters": 80,
+        "price": 6.5
+      }
+    ]
+  },
+  {
+    "id": "PED032",
+    "client": "CLI012",
+    "date": "2026-11-10",
+    "due": "2026-11-24",
+    "status": "Confirmado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX002",
+        "name": "Rib",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 2,
+        "meters": 50,
+        "price": 8
+      }
+    ]
+  },
+  {
+    "id": "PED033",
+    "client": "CLI013",
+    "date": "2026-11-12",
+    "due": "2026-11-26",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX003",
+        "name": "Win/Dray",
+        "color": "Crudo",
+        "design": "Personalizado",
+        "rolls": 3,
+        "meters": 80,
+        "price": 7.5
+      },
+      {
+        "id": "L2",
+        "product": "TEX006",
+        "name": "Popelina licrada C/E",
+        "color": "Rojo",
+        "design": "Personalizado",
+        "rolls": 4,
+        "meters": 80,
+        "price": 9.5
+      }
+    ]
+  },
+  {
+    "id": "PED034",
+    "client": "CLI014",
+    "date": "2026-11-14",
+    "due": "2026-11-28",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX004",
+        "name": "Gabardina",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 4,
+        "meters": 60,
+        "price": 11
+      }
+    ]
+  },
+  {
+    "id": "PED035",
+    "client": "CLI015",
+    "date": "2026-11-16",
+    "due": "2026-11-30",
+    "status": "Cancelado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX005",
+        "name": "Busapima licrada",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 5,
+        "meters": 80,
+        "price": 10.5
+      }
+    ]
+  },
+  {
+    "id": "PED036",
+    "client": "CLI016",
+    "date": "2026-11-18",
+    "due": "2026-12-02",
+    "status": "Recibido",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX006",
+        "name": "Popelina licrada C/E",
+        "color": "Rojo",
+        "design": "Personalizado",
+        "rolls": 1,
+        "meters": 80,
+        "price": 9.5
+      }
+    ]
+  },
+  {
+    "id": "PED037",
+    "client": "CLI017",
+    "date": "2026-11-20",
+    "due": "2026-12-04",
+    "status": "Confirmado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX007",
+        "name": "Filafil importado",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 2,
+        "meters": 80,
+        "price": 8.5
+      },
+      {
+        "id": "L2",
+        "product": "TEX010",
+        "name": "Licrado a rayas",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 3,
+        "meters": 80,
+        "price": 10
+      }
+    ]
+  },
+  {
+    "id": "PED038",
+    "client": "CLI018",
+    "date": "2026-11-22",
+    "due": "2026-12-06",
+    "status": "En producción",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX008",
+        "name": "Popelina algodón importada",
+        "color": "Negro",
+        "design": "Rayado",
+        "rolls": 3,
+        "meters": 100,
+        "price": 5.5
+      }
+    ]
+  },
+  {
+    "id": "PED039",
+    "client": "CLI019",
+    "date": "2026-11-24",
+    "due": "2026-12-08",
+    "status": "Entregado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX009",
+        "name": "Lino importado",
+        "color": "Crudo",
+        "design": "Personalizado",
+        "rolls": 4,
+        "meters": 60,
+        "price": 12
+      }
+    ]
+  },
+  {
+    "id": "PED040",
+    "client": "CLI020",
+    "date": "2026-11-26",
+    "due": "2026-12-10",
+    "status": "Cancelado",
+    "notes": "Pedido histórico simulado.",
+    "lines": [
+      {
+        "id": "L1",
+        "product": "TEX010",
+        "name": "Licrado a rayas",
+        "color": "Azul",
+        "design": "Simple",
+        "rolls": 5,
+        "meters": 80,
+        "price": 10
+      }
+    ]
+  }
+]
