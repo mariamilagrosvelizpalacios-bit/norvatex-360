@@ -32,7 +32,7 @@ export const icon = name => '<svg class="icon" viewBox="0 0 24 24" fill="none" s
 export function btn(label, action, id = '', style = 'secondary', glyph = '') {
   return '<button type="button" class="btn '+style+'" data-action="'+e(action)+'" data-id="'+e(id)+'">'+(glyph?icon(glyph):'')+e(label)+'</button>';
 }
-const stateColors = {'Recibido':'amber','Confirmado':'blue','En producción':'purple','Listo para entrega':'cyan','Entregado':'green','Cancelado':'gray','Planificada':'amber','En fabricación':'purple','Recibida':'green','Cancelada':'gray','Nuevo':'blue','Recurrente':'green','Entrada':'green','Salida':'amber'};
+const stateColors = {'Recibido':'amber','Confirmado':'blue','En producción':'purple','Listo para entrega':'cyan','Entregado':'green','Cancelado':'gray','Planificada':'amber','En fabricación':'purple','Recibida':'green','Cancelada':'gray','Nuevo':'blue','Recurrente':'green','Entrada':'green','Salida':'amber','Reserva':'purple','Liberación':'cyan','Consumo':'amber'};
 export const badge = value => '<span class="badge '+(stateColors[value] ?? 'gray')+'"><i></i>'+e(value)+'</span>';
 export const field = (label, control) => '<label class="field"><span>'+e(label)+'</span>'+control+'</label>';
 export function input(name, value = '', type = 'text', extra = 'required') {

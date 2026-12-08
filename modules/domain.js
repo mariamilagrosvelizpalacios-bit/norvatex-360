@@ -1,41 +1,13 @@
+import {clean, required, positive, date, choice, find, nextId} from './validation.js';
+import {balances, stock, unitsIn, reserve, consume, release, hasPending, isLegacyProduction, transactionDay} from './inventory.js';
+
+export {positive, find, nextId, stock};
+
 export const states = ['Recibido', 'Confirmado', 'En producción', 'Listo para entrega', 'Entregado', 'Cancelado'];
 export const productionStates = ['Planificada', 'En fabricación', 'Recibida', 'Cancelada'];
 export const designs = ['Simple', 'Rayado', 'Personalizado'];
 export const clientTypes = ['Nuevo', 'Recurrente'];
 
-export const clean = value => String(value ?? '').trim();
-export function required(value, label) {
-  if (!clean(value)) throw new Error('Completa el campo «' + label + '».');
-  return clean(value);
-}
-export function positive(value, label, integer = false) {
-  const number = Number(value);
-  if (!clean(value) || !Number.isFinite(number) || number <= 0 || (integer && !Number.isSafeInteger(number))) {
-    throw new Error(label + (integer ? ' debe ser un número entero mayor a cero.' : ' debe ser un número mayor a cero.'));
-  }
-  return number;
-}
-export function date(value, label) {
-  const day = required(value, label);
-  const parsed = new Date(day + 'T00:00:00Z');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || Number.isNaN(+parsed) || parsed.toISOString().slice(0, 10) !== day) {
-    throw new Error(label + ' debe ser una fecha válida.');
-  }
-  return day;
-}
-export function choice(value, options, label) {
-  if (!options.includes(value)) throw new Error('Selecciona un valor válido para «' + label + '».');
-  return value;
-}
-export function find(items, id, label) {
-  const item = items.find(entry => entry.id === id);
-  if (!item) throw new Error('Selecciona un valor válido para «' + label + '».');
-  return item;
-}
-export function nextId(items, prefix) {
-  const max = Math.max(0, ...items.filter(item => item.id.startsWith(prefix)).map(item => Number(item.id.slice(prefix.length)) || 0));
-  return prefix + String(max + 1).padStart(3, '0');
-}
 export function lineTotals(line) {
   const meters = line.rolls * line.meters;
   const cents = Math.round((meters * line.price + Number.EPSILON) * 100);
@@ -71,7 +43,9 @@ export function addOrder(data, input, requestId, portal = false) {
   });
   orderTotals(lines);
   const order = { id: nextId(data.orders, 'PED'), requestId, client: input.client, date: requested, due,
-    status: portal ? states[0] : choice(input.status, states, 'Estado'), notes: clean(input.notes), lines };
+    status: states[0], notes: clean(input.notes), lines };
+  const status = portal ? states[0] : choice(input.status, states, 'Estado');
+  applyOrderStatus(data, order, status);
   data.orders.push(order);
   return order;
 }
@@ -89,29 +63,48 @@ export function saveClient(data, input, currentId) {
   else data.clients.push(client);
   return client;
 }
-export function stock(data, material) {
-  return Math.round(data.movements.filter(m => m.material === material.id)
-    .reduce((sum, m) => sum + (m.type === 'Entrada' ? m.quantity : -m.quantity), material.initial) * 1000) / 1000;
-}
 export function addMovement(data, input) {
   const material = find(data.material, input.material, 'Insumo');
   const type = choice(input.type, ['Entrada', 'Salida'], 'Movimiento');
   const quantity = positive(input.quantity, 'La cantidad', material.unit === 'Unidad');
   if (Math.abs(quantity * 1000 - Math.round(quantity * 1000)) > 1e-7) throw new Error('Usa un máximo de tres decimales.');
+  if (!Number.isSafeInteger(unitsIn(quantity)) || (type === 'Entrada' && !Number.isSafeInteger(unitsIn(balances(data, material).physical) + unitsIn(quantity)))) throw new Error('La cantidad excede el rango admitido.');
   if (type === 'Salida' && quantity > stock(data, material)) throw new Error('La salida supera el saldo disponible.');
   const movement = { id: nextId(data.movements, 'MOV'), material: material.id, type, quantity,
     date: date(input.date, 'Fecha'), notes: required(input.notes, 'Motivo') };
   data.movements.push(movement);
   return movement;
 }
+function applyOrderStatus(data, order, status) {
+  const previous = order.status;
+  const active = data.production.filter(op => op.order === order.id && ['Planificada', 'En fabricación'].includes(op.status));
+  const legacy = isLegacyProduction(data, order);
+  const day = transactionDay();
+  if (status === 'Cancelado') {
+    release(data, order, day);
+    active.forEach(op => { op.status = 'Cancelada'; });
+  } else {
+    if (previous === 'Cancelado' && order.materialPlan) throw new Error('El pedido cancelado tiene historial de inventario. Registra un nuevo pedido para volver a producir.');
+    if (active.length && !['Confirmado', 'En producción'].includes(status)) throw new Error('Recibe o cancela las órdenes de producción activas antes de cambiar el estado.');
+    if (order.materialPlan && status === 'Recibido') throw new Error('Cancela el pedido para liberar la reserva.');
+    if (order.materialPlan?.some(line => line.consumedRolls > 0) && status === 'Confirmado') throw new Error('El pedido ya inició la producción.');
+    if (!legacy && ['Listo para entrega', 'Entregado'].includes(status) && (!order.materialPlan || hasPending(order))) {
+      throw new Error('Registra el inicio de producción de todos los rollos antes de cerrar el pedido.');
+    }
+    if (['Confirmado', 'En producción'].includes(status)) reserve(data, order, day);
+    if (status === 'En producción' && previous !== status) consume(data, order, day);
+  }
+  if (legacy) order.legacyProduction = true;
+  order.status = status;
+}
+
 export function updateOrder(data, id, input) {
   const order = find(data.orders, id, 'Pedido');
   const status = choice(input.status, states, 'Estado');
-  const active = data.production.some(op => op.order === id && ['Planificada', 'En fabricación'].includes(op.status));
-  if (active && !['Confirmado', 'En producción'].includes(status)) throw new Error('Recibe o cancela las órdenes de producción activas antes de cambiar el estado.');
   const due = date(input.due, 'Fecha estimada de entrega');
   if (due < order.date) throw new Error('La fecha de entrega no puede ser anterior a la solicitud.');
-  Object.assign(order, { status, due, notes: clean(input.notes) });
+  applyOrderStatus(data, order, status);
+  Object.assign(order, {due, notes: clean(input.notes)});
 }
 export function saveProduction(data, input, id) {
   const previous = id ? find(data.production, id, 'Orden de producción') : null;
@@ -123,9 +116,13 @@ export function saveProduction(data, input, id) {
   }
   const active = ['Planificada', 'En fabricación'].includes(status);
   if (active && order.status === 'Listo para entrega') throw new Error('Cambia primero el pedido a En producción.');
-  const allocated = data.production.filter(op => op.id !== id && op.order === order.id && op.line === line.id && op.status !== 'Cancelada')
+  const allocated = data.production.filter(op => op.id !== id && op.order === order.id && op.line === line.id && (op.status !== 'Cancelada' || op.stockStarted))
     .reduce((sum, op) => sum + op.rolls, 0);
   const rolls = positive(input.rolls, 'La cantidad de rollos', true);
+  if (previous?.stockStarted && (rolls !== previous.rolls || status === 'Planificada' ||
+      (previous.status === 'Cancelada' && status !== 'Cancelada'))) {
+    throw new Error('Una orden de producción iniciada conserva los rollos registrados y no puede replanificarse ni reabrirse.');
+  }
   if (status !== 'Cancelada' && allocated + rolls > line.rolls) throw new Error('Los rollos exceden la cantidad pendiente de asignar de esta línea.');
   const sent = date(input.sent, 'Fecha de envío');
   const due = date(input.due, 'Fecha estimada de recepción');
@@ -133,9 +130,16 @@ export function saveProduction(data, input, id) {
   const entry = { id: id ?? nextId(data.production, 'OP'), order: order.id, line: line.id,
     supplier: find(data.suppliers, input.supplier, 'Proveedor').id, rolls, meters: rolls * line.meters,
     specs: required(input.specs, 'Especificaciones'), sent, due, status, notes: clean(input.notes) };
+  const starts = ['En fabricación', 'Recibida'].includes(status) && !previous?.stockStarted;
+  if (starts && !isLegacyProduction(data, order)) {
+    const day = transactionDay();
+    reserve(data, order, day);
+    consume(data, order, day, entry);
+    entry.stockStarted = true;
+  }
   if (previous) Object.assign(previous, entry);
   else data.production.push(entry);
-  if (status === 'En fabricación' && order.status === 'Confirmado') order.status = 'En producción';
+  if (['En fabricación', 'Recibida'].includes(status) && order.status === 'Confirmado') order.status = 'En producción';
   return entry;
 }
 export function metrics(data, orders) {
@@ -150,15 +154,18 @@ export function metrics(data, orders) {
       products.set(line.product, (products.get(line.product) ?? 0) + line.rolls);
     }
   }
-  const units = {};
-  let inventory = 0;
+  const units = {}, physicalUnits = {}, reservedUnits = {};
+  let inventory = 0, physicalValue = 0;
   for (const material of data.material) {
-    const available = stock(data, material);
-    units[material.unit] = (units[material.unit] ?? 0) + available;
+    const {available, physical, reserved} = balances(data, material);
+    for (const [totals, quantity] of [[units, available], [physicalUnits, physical], [reservedUnits, reserved]]) {
+      totals[material.unit] = (unitsIn(totals[material.unit] ?? 0) + unitsIn(quantity)) / 1000;
+    }
     inventory += available * material.cost;
+    physicalValue += physical * material.cost;
   }
   return { counts, cents, total: orders.length, pending: counts.Recibido + counts.Confirmado,
     newClients: data.clients.filter(c => c.type === 'Nuevo').length,
     products: [...products].sort((a, b) => b[1] - a[1]),
-    units, inventory };
+    units, inventory, physicalUnits, reservedUnits, physicalValue };
 }

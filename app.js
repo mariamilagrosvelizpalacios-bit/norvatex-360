@@ -1,3 +1,4 @@
+import {saveFactors} from './modules/inventory.js';
 import {createRepository, loadSeed} from './modules/repository.js';
 import {addMovement, addOrder, find, positive, saveClient, saveProduction, stock, updateOrder} from './modules/domain.js';
 import * as views from './modules/views.js';
@@ -197,7 +198,16 @@ function resetScenario() {
 const adminActions={
   client:showClient, product:showProduct, movement:showMovement, production:showProduction, reset:resetScenario,
   history:id=>{const client=find(data.clients,id,'Cliente');openDialog('Historial · '+client.name,forms.history(data,client),{wide:true});},
-  sheet:id=>{const sheet=find(data.sheets,id,'Ficha técnica');openDialog('Ficha técnica · '+find(data.products,sheet.product,'Producto').name,forms.sheetDetail(data,sheet));}
+  sheet:id=>{
+    const sheet=find(data.sheets,id,'Ficha técnica');
+    openDialog('Ficha técnica · '+find(data.products,sheet.product,'Producto').name, forms.sheetDetail(data,sheet), {
+      wide:true, label:'Guardar factores',
+      save:async form=>{
+        await repository.update(scenario,snapshot=>saveFactors(snapshot,id,forms.values(form)));
+        return 'Factores referenciales actualizados.';
+      }
+    });
+  }
 };
 const actions={
   route:setRoute, 'new-order':startOrder, order:showOrder,

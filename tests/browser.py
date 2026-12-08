@@ -64,7 +64,7 @@ with sync_playwright() as p:
     page.get_by_role("link", name="Panel de gestión", exact=True).click()
     expect(page.locator(".kpi").first.locator("strong")).to_have_text("0")
     page.get_by_role("link", name="Inventario", exact=True).click()
-    expect(page.locator("main tbody tr").first.get_by_text("500", exact=True)).to_be_visible()
+    expect(page.locator("main tbody tr").first.locator("td").nth(3)).to_have_text("500")
     print("OK · Navegación administrativa, precio histórico y escenario controlado", flush=True)
 
     page.get_by_label("Modo de vista").select_option("portal")
@@ -98,13 +98,13 @@ with sync_playwright() as p:
     expect(page.locator("main tbody tr").first).to_contain_text("En producción")
 
     page.get_by_role("link", name="Inventario", exact=True).click()
-    expect(page.locator("main tbody tr").first.get_by_text("500", exact=True)).to_be_visible()
+    expect(page.locator("main tbody tr").first.locator("td").nth(3)).to_have_text("500")
     page.get_by_role("button", name="Registrar movimiento").click()
     dialog.get_by_role("combobox", name="Tipo de movimiento").select_option("Salida")
     dialog.get_by_label("Cantidad").fill("10")
     dialog.get_by_label("Motivo").fill("Prueba controlada")
     dialog.get_by_role("button", name="Guardar movimiento").click()
-    expect(page.locator("main tbody tr").first.get_by_text("490", exact=True)).to_be_visible()
+    expect(page.locator("main tbody tr").first.locator("td").nth(3)).to_have_text("490")
 
     page.get_by_role("link", name="Clientes", exact=True).click()
     page.get_by_role("button", name="Nuevo cliente").click()
@@ -127,6 +127,67 @@ with sync_playwright() as p:
     page.get_by_role("link", name="Panel de gestión", exact=True).click()
     expect(page.locator(".kpi").first.locator("strong")).to_have_text("0")
     print("OK · Portal multilínea, selección de cliente y restablecimiento", flush=True)
+
+    def register(rolls, status):
+        page.get_by_role("link", name="Pedidos", exact=True).click()
+        page.get_by_role("button", name="Nuevo pedido", exact=True).click()
+        dialog.get_by_role("combobox", name="Cliente", exact=True).select_option("CLI001")
+        dialog.get_by_label("Rollos", exact=True).fill(str(rolls))
+        dialog.get_by_role("combobox", name="Estado", exact=True).select_option(status)
+        dialog.get_by_role("button", name="Registrar pedido").click()
+        expect(dialog).not_to_be_visible()
+
+    def order_status(code, status, error=None):
+        page.get_by_role("link", name="Pedidos", exact=True).click()
+        page.locator("main tbody tr").filter(has_text=code).get_by_role("button", name="Ver detalle").click()
+        dialog.get_by_role("combobox", name="Estado", exact=True).select_option(status)
+        dialog.get_by_role("button", name="Guardar cambios").click()
+        if error:
+            expect(dialog.get_by_role("alert")).to_contain_text(error)
+            dialog.get_by_role("button", name="Cancelar", exact=True).click()
+        else:
+            expect(dialog).not_to_be_visible()
+
+    def assert_balance(physical, reserved, available):
+        page.get_by_role("link", name="Inventario", exact=True).click()
+        row = page.locator("main tbody tr").filter(has_text="MP003")
+        for column, quantity in zip((3, 4, 5), (physical, reserved, available)):
+            expect(row.locator("td").nth(column)).to_have_text(str(quantity))
+
+    register(18, "Recibido")
+    order_status("PED001", "Confirmado", "Hilo polyalgodón (faltan 10 kg)")
+    expect(page.locator("main tbody tr").first).to_contain_text("Recibido")
+    assert_balance(350, 0, 350)
+
+    register(2, "Confirmado")
+    order_status("PED002", "Confirmado")
+    assert_balance(350, 40, 310)
+    page.reload()
+    assert_balance(350, 40, 310)
+    movements = page.get_by_role("heading", name="Movimientos", exact=True).locator("xpath=ancestor::section[1]").locator("tbody tr")
+    expect(movements.filter(has_text="Reserva")).to_have_count(4)
+    expect(movements.filter(has_text="Reserva").first.get_by_role("button", name="PED002")).to_be_visible()
+    page.get_by_role("link", name="Panel de gestión", exact=True).click()
+    expect(page.locator(".kpi").filter(has_text="Inventario reservado").locator("strong")).to_have_text("41.76 kg")
+    expect(page.locator(".kpi").filter(has_text="Inventario disponible").locator("strong")).to_have_text("1,628.24 kg")
+
+    order_status("PED002", "Cancelado")
+    order_status("PED002", "Cancelado")
+    assert_balance(350, 0, 350)
+    expect(movements.filter(has_text="Liberación")).to_have_count(4)
+    register(2, "Confirmado")
+    order_status("PED003", "En producción")
+    order_status("PED003", "En producción")
+    assert_balance(310, 0, 310)
+    expect(movements.filter(has_text="Consumo")).to_have_count(4)
+
+    page.get_by_role("button", name="Ver ficha").first.click()
+    dialog.get_by_label("Factor de Hilo polyalgodón (kg por metro)").fill("0.30")
+    dialog.get_by_role("button", name="Guardar factores").click()
+    expect(dialog).not_to_be_visible()
+    register(2, "Confirmado")
+    assert_balance(310, 48, 262)
+    print("OK · V1.1: alerta de faltante, reservas y consumos idempotentes, cancelación, indicadores y factores editables", flush=True)
 
     mobile = browser.new_page(viewport={"width":390,"height":844}, is_mobile=True, has_touch=True)
     mobile.goto(base)

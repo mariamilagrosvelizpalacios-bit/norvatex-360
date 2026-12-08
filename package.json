@@ -1,1 +1,1 @@
-{"name":"norvatex-360","version":"1.0.0","private":true,"type":"module","scripts":{"test":"node --test tests/domain.test.js"}}
+{"name":"norvatex-360","version":"1.1.0","private":true,"type":"module","scripts":{"test":"node --test tests/domain.test.js"}}

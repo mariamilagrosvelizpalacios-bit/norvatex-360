@@ -37,3 +37,22 @@ Verificación del 8 de diciembre de 2026. Se usaron Node.js 24, Python 3, Playwr
 | Producto más solicitado | Gabardina, 20 rollos |
 
 La cobertura de navegador corresponde a Chromium en escritorio y a su emulación móvil. La publicación en Vercel y GitHub Pages queda pendiente de revisión y despliegue.
+
+## Regresión y automatización de inventario en V1.1
+
+Se ejecutaron **13 pruebas de dominio** con Node.js 24 y la suite funcional de Playwright con Chromium en Linux. La suite funcional usó un perfil temporal y un servidor estático de Python en el puerto 3101. Para repetirla, inicia **python3 -m http.server 3101** y ejecuta **NORVATEX_URL=http://127.0.0.1:3101/ python3 tests/browser.py**. Las pruebas de dominio se ejecutan con **npm test**.
+
+Las pruebas de inventario usan el escenario controlado y los factores ficticios. Para Polyalgodón azul, MP003 comienza con 350 kg físicos y el factor inicial es 0.25 kg/m.
+
+| Caso | Resultado esperado | Resultado obtenido |
+| --- | --- | --- |
+| Stock suficiente | Confirmar 2 rollos de 80 m, reservar 40 kg de MP003 y dejar 310 kg disponibles sin disminuir el físico. | Dominio y Chromium mostraron 350 kg físicos, 40 kg reservados y 310 kg disponibles. El historial registró cuatro insumos y vinculó el pedido. |
+| Stock insuficiente | Rechazar 18 rollos de 80 m e indicar los 10 kg faltantes para MP003. | Chromium mostró «Hilo polyalgodón (faltan 10 kg)», conservó el pedido en «Recibido» y mantuvo 350 kg disponibles. Dominio también comprobó que el alta directa en «Confirmado» no guardó un pedido ni movimientos. |
+| Liberación al cancelar | Liberar únicamente materia prima pendiente y conservar lo ya consumido. | Sin consumo, el saldo disponible volvió a 350 kg. Tras fabricar un rollo, la prueba de dominio mostró 330 kg físicos, sin reserva y con el consumo intacto. |
+| Prevención de duplicados | Repetir una confirmación, una cancelación o el inicio de producción sin repetir el movimiento. | Chromium observó cuatro reservas, cuatro liberaciones y cuatro consumos para los respectivos pedidos. Dominio comprobó que editar la misma orden de producción no duplicó consumos. |
+| Producción parcial y precisión | Consumir solo los rollos asignados y conciliar los decimales y las unidades físicas al cerrar los lotes. | Con un rollo iniciado, MP003 quedó en 330 kg físicos, 20 kg reservados y 310 kg disponibles. Un caso de tres lotes conservó las milésimas y registró tubos en unidades enteras. |
+| Indicadores del panel | Mostrar los nuevos saldos sin recargar manualmente el cálculo. | Tras confirmar, Chromium mostró 41.76 kg reservados y 1,628.24 kg disponibles. Dominio concilió además 1,670 kg físicos, 2 unidades reservadas y 248 unidades disponibles. |
+| Edición de factores | Conservar las reservas previas y aplicar el factor editado a futuras confirmaciones. | Dominio comprobó 40 kg de consumo para el factor anterior. Chromium cambió el factor a 0.30 kg/m y observó una reserva nueva de 48 kg. |
+| Persistencia y compatibilidad | Conservar los saldos al recargar y abrir datos V1.0 sin emitir consumos retroactivos. | Chromium comprobó que el saldo reservado persistió al recargar. Dominio leyó un guardado V1.0 con 40 pedidos y verificó que editar un pedido histórico conservó sus movimientos y saldos. |
+
+La regresión funcional también pasó en catálogo, clientes, portal de pedidos, historial de precios, inventario manual y navegación móvil. Los datasets, estilos y la configuración de Vercel coinciden con los de V1.0. La publicación en Vercel no formó parte de esta ejecución.
