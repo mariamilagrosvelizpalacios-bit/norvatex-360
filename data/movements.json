@@ -1,0 +1,162 @@
+[
+  {
+    "id": "MOV001",
+    "material": "MP001",
+    "type": "Entrada",
+    "quantity": 3,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV002",
+    "material": "MP001",
+    "type": "Salida",
+    "quantity": 2,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  },
+  {
+    "id": "MOV003",
+    "material": "MP002",
+    "type": "Entrada",
+    "quantity": 6,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV004",
+    "material": "MP002",
+    "type": "Salida",
+    "quantity": 4,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  },
+  {
+    "id": "MOV005",
+    "material": "MP003",
+    "type": "Entrada",
+    "quantity": 9,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV006",
+    "material": "MP003",
+    "type": "Salida",
+    "quantity": 6,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  },
+  {
+    "id": "MOV007",
+    "material": "MP004",
+    "type": "Entrada",
+    "quantity": 12,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV008",
+    "material": "MP004",
+    "type": "Salida",
+    "quantity": 8,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  },
+  {
+    "id": "MOV009",
+    "material": "MP005",
+    "type": "Entrada",
+    "quantity": 15,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV010",
+    "material": "MP005",
+    "type": "Salida",
+    "quantity": 10,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  },
+  {
+    "id": "MOV011",
+    "material": "MP006",
+    "type": "Entrada",
+    "quantity": 18,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV012",
+    "material": "MP006",
+    "type": "Salida",
+    "quantity": 12,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  },
+  {
+    "id": "MOV013",
+    "material": "MP007",
+    "type": "Entrada",
+    "quantity": 21,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV014",
+    "material": "MP007",
+    "type": "Salida",
+    "quantity": 14,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  },
+  {
+    "id": "MOV015",
+    "material": "MP008",
+    "type": "Entrada",
+    "quantity": 24,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV016",
+    "material": "MP008",
+    "type": "Salida",
+    "quantity": 16,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  },
+  {
+    "id": "MOV017",
+    "material": "MP009",
+    "type": "Entrada",
+    "quantity": 27,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV018",
+    "material": "MP009",
+    "type": "Salida",
+    "quantity": 18,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  },
+  {
+    "id": "MOV019",
+    "material": "MP010",
+    "type": "Entrada",
+    "quantity": 30,
+    "date": "2026-09-16",
+    "notes": "Recepción de ejemplo"
+  },
+  {
+    "id": "MOV020",
+    "material": "MP010",
+    "type": "Salida",
+    "quantity": 20,
+    "date": "2026-10-10",
+    "notes": "Despacho manual de ejemplo"
+  }
+]

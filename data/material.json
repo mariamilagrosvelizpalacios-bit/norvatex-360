@@ -1,0 +1,82 @@
+[
+  {
+    "id": "MP001",
+    "name": "Hilo de algodón",
+    "initial": 500,
+    "min": 100,
+    "cost": 22,
+    "unit": "kg"
+  },
+  {
+    "id": "MP002",
+    "name": "Hilo de poliéster",
+    "initial": 400,
+    "min": 80,
+    "cost": 15,
+    "unit": "kg"
+  },
+  {
+    "id": "MP003",
+    "name": "Hilo polyalgodón",
+    "initial": 350,
+    "min": 70,
+    "cost": 18,
+    "unit": "kg"
+  },
+  {
+    "id": "MP004",
+    "name": "Hilo spandex",
+    "initial": 100,
+    "min": 20,
+    "cost": 35,
+    "unit": "kg"
+  },
+  {
+    "id": "MP005",
+    "name": "Hilo de lino",
+    "initial": 80,
+    "min": 20,
+    "cost": 30,
+    "unit": "kg"
+  },
+  {
+    "id": "MP006",
+    "name": "Colorante azul",
+    "initial": 50,
+    "min": 10,
+    "cost": 45,
+    "unit": "kg"
+  },
+  {
+    "id": "MP007",
+    "name": "Colorante negro",
+    "initial": 60,
+    "min": 10,
+    "cost": 45,
+    "unit": "kg"
+  },
+  {
+    "id": "MP008",
+    "name": "Colorante rojo",
+    "initial": 30,
+    "min": 10,
+    "cost": 48,
+    "unit": "kg"
+  },
+  {
+    "id": "MP009",
+    "name": "Insumos de acabado",
+    "initial": 100,
+    "min": 20,
+    "cost": 12,
+    "unit": "kg"
+  },
+  {
+    "id": "MP010",
+    "name": "Tubos para rollos",
+    "initial": 250,
+    "min": 50,
+    "cost": 3,
+    "unit": "Unidad"
+  }
+]

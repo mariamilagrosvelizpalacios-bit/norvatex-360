@@ -1,0 +1,132 @@
+[
+  {
+    "id": "TEX001",
+    "name": "Polyalgodón",
+    "meters": 80,
+    "price": 6.5,
+    "category": "Deportiva",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Crudo"
+    ],
+    "image": "TEX001.jpg"
+  },
+  {
+    "id": "TEX002",
+    "name": "Rib",
+    "meters": 50,
+    "price": 8,
+    "category": "Deportiva",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Rojo"
+    ],
+    "image": "TEX002.jpg"
+  },
+  {
+    "id": "TEX003",
+    "name": "Win/Dray",
+    "meters": 80,
+    "price": 7.5,
+    "category": "Deportiva",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Crudo"
+    ],
+    "image": "TEX003.jpg"
+  },
+  {
+    "id": "TEX004",
+    "name": "Gabardina",
+    "meters": 60,
+    "price": 11,
+    "category": "Deportiva",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Rojo"
+    ],
+    "image": "TEX004.jpg"
+  },
+  {
+    "id": "TEX005",
+    "name": "Busapima licrada",
+    "meters": 80,
+    "price": 10.5,
+    "category": "Plana",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Crudo"
+    ],
+    "image": "TEX005.jpg"
+  },
+  {
+    "id": "TEX006",
+    "name": "Popelina licrada C/E",
+    "meters": 80,
+    "price": 9.5,
+    "category": "Plana",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Rojo"
+    ],
+    "image": "TEX006.jpg"
+  },
+  {
+    "id": "TEX007",
+    "name": "Filafil importado",
+    "meters": 80,
+    "price": 8.5,
+    "category": "Plana",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Crudo"
+    ],
+    "image": "TEX007.jpg"
+  },
+  {
+    "id": "TEX008",
+    "name": "Popelina algodón importada",
+    "meters": 100,
+    "price": 5.5,
+    "category": "Plana",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Rojo"
+    ],
+    "image": "TEX008.jpg"
+  },
+  {
+    "id": "TEX009",
+    "name": "Lino importado",
+    "meters": 60,
+    "price": 12,
+    "category": "Plana",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Crudo"
+    ],
+    "image": "TEX009.jpg"
+  },
+  {
+    "id": "TEX010",
+    "name": "Licrado a rayas",
+    "meters": 80,
+    "price": 10,
+    "category": "Plana",
+    "colors": [
+      "Azul",
+      "Negro",
+      "Rojo"
+    ],
+    "image": "TEX010.jpg"
+  }
+]
