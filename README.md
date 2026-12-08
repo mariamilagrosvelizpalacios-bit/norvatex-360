@@ -1,4 +1,4 @@
-# NORVATEX 360 · Versión 1.0
+# NORVATEX 360 · Versión 1.1
 
 Aplicación web de Distribuidora Textil Norvatex para centralizar los pedidos mayoristas de telas por rollo, la cartera de clientes, los saldos de materia prima y el seguimiento de la fabricación tercerizada.
 
@@ -10,8 +10,16 @@ Proyecto académico de la Maestría en Inteligencia Artificial para la Gestión 
 - **Catálogo y portal mayorista.** Diez telas con ilustraciones locales, colores, búsqueda y filtros. El administrador edita precios y metros de referencia. El cliente simulado registra solicitudes y consulta el estado de los pedidos del perfil seleccionado.
 - **Pedidos.** Registro de varias líneas y cálculo inmediato. Cada línea conserva producto, color, diseño, rollos, metros por rollo y precio aplicado. El administrador actualiza estado, entrega estimada y observaciones. Los importes del panel y la clasificación excluyen los cancelados. Los pendientes son los recibidos más los confirmados.
 - **Clientes.** Registro, edición, búsqueda y consulta del historial por cliente.
-- **Inventario.** Saldos, mínimos, costos de referencia, valoración, fichas técnicas y registro manual de entradas y salidas.
+- **Inventario.** Saldos físicos, reservados y disponibles, costos de referencia, fichas técnicas editables, movimientos manuales e historial de reservas, liberaciones y consumos por pedido.
 - **Producción.** Órdenes vinculadas a líneas del pedido y a proveedores. El sistema deriva metros a partir de los rollos asignados y bloquea asignaciones superiores al pedido. Al pasar una orden a «En fabricación», un pedido confirmado pasa a «En producción». El administrador actualiza la entrega una vez que cierra las órdenes activas.
+
+### Control de materia prima
+
+- **Factores.** En **Inventario → Fichas técnicas → Ver ficha**, edita los factores ficticios por metro o por rollo. Los insumos condicionados a un color solo aplican a las líneas con ese color. Se redondea hacia arriba por línea e insumo a 0.001 kg o a una unidad física entera.
+- **Confirmación.** El sistema suma los insumos de todas las líneas y compara el requerimiento con el stock disponible. Si falta materia prima, indica el faltante por insumo y conserva el estado y los saldos previos. Una confirmación exitosa guarda una copia del cálculo aplicado y reserva los insumos.
+- **Fabricación.** Al iniciar una orden de producción se consume la parte asignada a sus rollos. Si se cambia directamente el pedido a «En producción», se consume la reserva completa. Los cambios posteriores de estado y las ediciones de la ficha no vuelven a descontar ni recalculan los insumos ya registrados.
+- **Cancelación.** Cancela las órdenes de producción activas y libera la reserva pendiente. Los consumos registrados permanecen en el historial y en el saldo físico.
+- **Continuidad con V1.0.** Se conservan los escenarios y las mismas claves de LocalStorage. Los pedidos que ya entraron en producción o se cerraron conservan el historial sin generar consumos retroactivos. Los pedidos recibidos o confirmados sin fabricación previa se incorporan al flujo al confirmar o iniciar producción en V1.1. La URL de despliegue define el origen de LocalStorage, por lo que otro dominio comienza con su propia copia de los datos.
 
 ### Cálculo de importes
 
@@ -40,6 +48,7 @@ HTML5, CSS3, módulos ES de JavaScript y LocalStorage. Los gráficos se generan 
 | index.html, styles.css | Estructura de la aplicación y estilos adaptables |
 | app.js | Navegación, acciones, formularios y coordinación de módulos |
 | modules/domain.js | Cálculos, validaciones y reglas comerciales |
+| modules/inventory.js, modules/validation.js | Cálculo de insumos, saldos, reservas, consumos y validaciones comunes |
 | modules/repository.js | Carga de datos, lectura, transacciones locales y restablecimiento |
 | modules/views.js, forms.js, ui.js | Vistas, gráficos, formularios y controles de interfaz |
 | data/ | Datos iniciales en ocho archivos JSON |
@@ -62,7 +71,7 @@ Los precios, costos, consumos e inventarios son supuestos académicos. Las refer
 
 ## Limitaciones y evolución
 
-LocalStorage conserva una copia por origen y navegador. Cambiar de navegador, dispositivo u origen crea un entorno de datos independiente. El selector de perfiles simula el portal sin autenticación, permisos reales ni sincronización entre usuarios. Las fechas estimadas del portal se proponen a 14 días de la solicitud. Las fichas técnicas son informativas. El cálculo de requerimientos, la reserva de stock y las alertas al confirmar pedidos se reservan para una versión posterior. No hay integración con WhatsApp, pagos ni agente de IA.
+LocalStorage conserva una copia por origen y navegador. Cambiar de navegador, dispositivo u origen crea un entorno de datos independiente. El selector de perfiles simula el portal sin autenticación, permisos reales ni sincronización entre usuarios. Las fechas estimadas del portal se proponen a 14 días de la solicitud. Los factores siguen siendo simulados. La operación admite entradas y salidas manuales y consumos calculados por rollos. No hay integración con WhatsApp, pagos, Supabase ni agente de IA.
 
 La separación entre dominio, repositorio y vistas permite incorporar Supabase mediante un adaptador asíncrono y un backend con autenticación y políticas de acceso. Una futura integración con NorvaAI podrá invocar servicios de aplicación que reutilicen las validaciones del dominio y respeten los permisos del backend.
 

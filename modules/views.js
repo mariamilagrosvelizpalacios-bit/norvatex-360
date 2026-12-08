@@ -1,10 +1,11 @@
-import {metrics, orderTotals, stock, states, productionStates} from './domain.js';
+import {balances} from './inventory.js';
+import {metrics, orderTotals, states, productionStates} from './domain.js';
 import {badge, btn, e, field, icon, input, money, normalized, num, pageHead, panel, select, shortDate, table} from './ui.js';
 
 const stateHues = ['#e7a344','#5289da','#8476dc','#33b0cb','#14a897','#a2afbf'];
 const swatches = { Azul:'#3b719f', Negro:'#242938', Rojo:'#a84250', Crudo:'#d6c5aa' };
 const findName = (items, id) => items.find(item => item.id === id)?.name ?? id;
-const signed = (type, quantity) => (type === 'Entrada' ? '+' : '−')+num(quantity);
+const signed = (type, quantity) => ({Entrada:'+', Salida:'−', Consumo:'−'}[type] ?? '')+num(quantity);
 const code = id => '<span class="code">'+e(id)+'</span>';
 const byNewest = (a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id, 'es', {numeric:true});
 
@@ -74,7 +75,9 @@ export function dashboard(data, filters, scenario) {
     panel('Pedidos recientes','Últimas solicitudes del período',orderRows(data,orders.slice(0,5)),btn('Ver pedidos','route','orders','text','arrow'))+
     '<div class="kpis secondary-kpis">'+kpi('Pedidos entregados',summary.counts.Entregado,'check','green','Del período seleccionado')+
     kpi('Total de clientes',data.clients.length,'clients','cyan',summary.newClients+' nuevos · '+(data.clients.length-summary.newClients)+' recurrentes')+
-    kpi('Inventario disponible',num(summary.units.kg ?? 0)+' kg','inventory','purple',num(summary.units.Unidad ?? 0)+' unidades · '+money(summary.inventory))+'</div>'+
+    kpi('Inventario disponible',num(summary.units.kg ?? 0)+' kg','inventory','purple',num(summary.units.Unidad ?? 0)+' unidades · '+money(summary.inventory))+
+    kpi('Inventario físico',num(summary.physicalUnits.kg ?? 0)+' kg','inventory','cyan',num(summary.physicalUnits.Unidad ?? 0)+' unidades · '+money(summary.physicalValue))+
+    kpi('Inventario reservado',num(summary.reservedUnits.kg ?? 0)+' kg','orders','amber',num(summary.reservedUnits.Unidad ?? 0)+' unidades reservadas')+'</div>'+
     panel('Productos más solicitados','Clasificación por rollos, sin cancelados',ranking.length?'<ol class="ranking">'+ranking.map(([id,qty])=>'<li><span>'+e(findName(data.products,id))+'</span><progress value="'+qty+'" max="'+ranking[0][1]+'"></progress><strong>'+num(qty)+' rollos</strong></li>').join('')+'</ol>':'<p class="empty">Aún no hay productos solicitados.</p>');
 }
 export function catalog(data, filters, portal) {
@@ -103,13 +106,15 @@ export function clients(data, filters) {
     ])));
 }
 export function inventory(data) {
-  return pageHead('Inventario','Consulta los saldos y registra movimientos manuales de materia prima.',btn('Registrar movimiento','movement','','primary','plus'))+
-    panel('Materia prima','Valor total '+money(metrics(data,[]).inventory),table(['Código','Insumo','Unidad','Disponible','Mínimo','Costo unitario','Valor'],data.material.map(m=>{
-      const balance=stock(data,m);
-      return [code(m.id),'<strong>'+e(m.name)+'</strong>',e(m.unit),'<strong>'+num(balance)+'</strong>',num(m.min),money(m.cost),money(balance*m.cost)];
+  const summary=metrics(data,[]);
+  return pageHead('Inventario','Consulta existencias, reservas y consumos de materia prima.',btn('Registrar movimiento','movement','','primary','plus'))+
+    panel('Materia prima','Valor físico '+money(summary.physicalValue)+' · Valor disponible '+money(summary.inventory),table(['Código','Insumo','Unidad','Físico','Reservado','Disponible','Mínimo','Costo unitario','Valor físico'],data.material.map(m=>{
+      const balance=balances(data,m);
+      return [code(m.id),'<strong>'+e(m.name)+'</strong>',e(m.unit),num(balance.physical),num(balance.reserved),'<strong>'+num(balance.available)+'</strong>',num(m.min),money(m.cost),money(balance.physical*m.cost)];
     })))+
-    panel('Movimientos','Entradas y salidas registradas',table(['Código','Fecha','Insumo','Tipo','Cantidad','Motivo'],[...data.movements].sort(byNewest).map(m=>[
-      code(m.id),e(shortDate(m.date)),e(findName(data.material,m.material)),badge(m.type),signed(m.type,m.quantity),e(m.notes)
+    panel('Movimientos','Entradas, salidas, reservas, liberaciones y consumos',table(['Código','Fecha','Insumo','Tipo','Cantidad','Pedido','Producción','Motivo'],[...data.movements].sort(byNewest).map(m=>[
+      code(m.id),e(shortDate(m.date)),e(findName(data.material,m.material)),badge(m.type),signed(m.type,m.quantity),
+      m.order?btn(m.order,'order',m.order,'text'):'—',m.production?btn(m.production,'production',m.production,'text'):'—',e(m.notes)
     ])))+
     panel('Fichas técnicas','Consumos referenciales para simulaciones académicas',table(['Código','Producto','Insumos referenciales'],data.sheets.map(s=>[
       code(s.id),e(findName(data.products,s.product)),btn('Ver ficha','sheet',s.id,'text','arrow')

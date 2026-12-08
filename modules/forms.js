@@ -1,3 +1,4 @@
+import {buildPlan, isLegacyProduction, requirements} from './inventory.js';
 import {states, productionStates, designs, clientTypes, nextId, positive, orderTotals, lineTotals, stock} from './domain.js';
 import {badge, btn, e, field, icon, input, money, num, plusDays, select, shortDate, table, textarea, today} from './ui.js';
 
@@ -58,6 +59,19 @@ export function updateEstimate(form) {
   form.querySelector('#estimate-meters').textContent=totals?num(totals.meters)+' m':'—';
   form.querySelector('#estimate-amount').textContent=totals?money(totals.cents/100):'—';
 }
+function materialRequirements(data, order) {
+  if (isLegacyProduction(data, order)) return '<p class="muted">Pedido histórico. Sus movimientos previos se conservan sin aplicar consumos retroactivos.</p>';
+  try {
+    const rows = requirements(order.materialPlan ?? buildPlan(data, order.lines)).map(item => {
+      const material = data.material.find(m => m.id === item.material);
+      return [e(material.name), num(item.amount / 1000)+' '+e(material.unit), num(stock(data,material))+' '+e(material.unit)];
+    });
+    const title = order.materialPlan ? 'Requerimientos registrados al confirmar' : 'Requerimientos estimados';
+    return '<h3>'+title+'</h3>'+table(['Insumo','Cantidad requerida','Disponible actual'], rows);
+  } catch (error) {
+    return '<p class="form-error">'+e(error.message)+'</p>';
+  }
+}
 export function orderDetail(data, order, portal) {
   const client=data.clients.find(c=>c.id===order.client);
   const total=orderTotals(order.lines);
@@ -69,7 +83,7 @@ export function orderDetail(data, order, portal) {
     }))+'<div class="estimate"><div><span>Total de metros</span><strong>'+num(total.meters)+' m</strong></div><div><span>Importe total</span><strong>'+money(total.cents/100)+'</strong></div></div>'+
     (portal?'<p><strong>Entrega estimada:</strong> '+e(shortDate(order.due))+'</p><p>'+e(order.notes)+'</p>':
       '<div class="form-grid">'+field('Estado',select('status',states,order.status))+field('Entrega estimada',input('due',order.due,'date','required min="'+e(order.date)+'"'))+'</div>'+
-      field('Observaciones',textarea('notes',order.notes))+
+      field('Observaciones',textarea('notes',order.notes))+materialRequirements(data,order)+
       (linked.length?'<div class="linked"><strong>Órdenes de producción</strong> '+linked.map(op=>btn(op.id+' · '+op.status,'production',op.id,'text')).join('')+'</div>':''));
 }
 export function clientForm(data, client) {
@@ -98,10 +112,12 @@ export function movementForm(data) {
     '<p class="muted">Saldo disponible <strong id="movement-stock">'+num(stock(data,data.material[0]))+' '+e(data.material[0].unit)+'</strong></p>';
 }
 export function sheetDetail(data, sheet) {
-  return table(['Insumo','Consumo','Base','Color'],sheet.inputs.map(row=>{
-    const material=data.material.find(m=>m.id===row.material);
-    return [e(material.name),num(row.quantity)+' '+e(material.unit),e(row.basis),e(row.color ?? '—')];
-  }));
+  return '<p class="muted">Factores ficticios para simulación académica. Los cambios se aplican a las próximas confirmaciones.</p>'+
+    table(['Insumo','Factor de conversión','Base','Color'],sheet.inputs.map((row,index)=>{
+      const material=data.material.find(m=>m.id===row.material);
+      const label='Factor de '+material.name+' ('+material.unit+' por '+row.basis+')';
+      return [e(material.name),field(label,input('factor-'+index,row.quantity,'number',decimal+' max="1000000"')),e(row.basis),e(row.color ?? '—')];
+    }));
 }
 export function productionForm(data, op) {
   const eligible=data.orders.filter(o=>['Confirmado','En producción','Listo para entrega'].includes(o.status));
@@ -113,7 +129,7 @@ export function productionForm(data, op) {
     (op?'<div><small>Producto solicitado</small><br><strong>'+e(order.lines.find(l=>l.id===op.line)?.name)+'</strong></div>':
       field('Producto del pedido',select('line',lineOptions(order),order.lines[0].id)))+
     field('Proveedor',select('supplier',options(data.suppliers),op?.supplier))+
-    field('Rollos solicitados',input('rolls',op?.rolls ?? order.lines[0].rolls,'number',whole))+
+    field('Rollos solicitados',input('rolls',op?.rolls ?? order.lines[0].rolls,'number',whole+(op?.stockStarted?' readonly':'')))+
     field('Fecha de envío',input('sent',op?.sent ?? [today(),order.date].sort().at(-1),'date'))+
     field('Recepción estimada',input('due',op?.due ?? plusDays([today(),order.date].sort().at(-1),14),'date'))+
     field('Estado de producción',select('status',productionStates,op?.status))+'</div>'+
