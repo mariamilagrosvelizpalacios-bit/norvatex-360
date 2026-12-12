@@ -1,0 +1,252 @@
+/* NORVATEX 360 V2.0 */
+/* Pantalla de autenticacion */
+
+.login-screen {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(
+    135deg,
+    #e8eef5 0%,
+    #f5f8fc 100%
+  );
+  font-family: Arial, sans-serif;
+  box-sizing: border-box;
+}
+
+.login-screen * {
+  box-sizing: border-box;
+}
+
+.login-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+  max-width: 940px;
+  min-height: 490px;
+  background: #ffffff;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(16, 43, 73, 0.15);
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 48px;
+  background: linear-gradient(
+    145deg,
+    #102b49 0%,
+    #17455c 70%,
+    #247d8c 100%
+  );
+  color: #ffffff;
+}
+
+.login-logo {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  margin-bottom: 24px;
+}
+
+.login-brand h1 {
+  margin: 0 0 12px;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #ffffff;
+}
+
+.login-brand h1 span {
+  color: #76d8d9;
+}
+
+.login-brand p {
+  margin: 0;
+  color: #d0e2ed;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+.login-description {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  color: #d0e2ed;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.login-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px;
+  background: #ffffff;
+}
+
+.login-panel h2 {
+  margin: 0 0 8px;
+  color: #102b49;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.login-panel > p {
+  margin: 0 0 28px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+#login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+
+#login-form label {
+  color: #243b53;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#login-form input {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  border: 1px solid #d7e0e9;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #102b49;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+#login-form input:focus {
+  border-color: #2996a5;
+  box-shadow: 0 0 0 3px rgba(41, 150, 165, 0.15);
+  background: #ffffff;
+}
+
+#login-form input::placeholder {
+  color: #94a3b8;
+}
+
+#login-button {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 8px;
+  padding: 14px;
+  border: none;
+  border-radius: 10px;
+  background: #278c9d;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#login-button:hover:not(:disabled) {
+  background: #207786;
+}
+
+#login-button:focus-visible {
+  outline: 3px solid #102b49;
+  outline-offset: 3px;
+}
+
+#login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+#login-error {
+  margin: 4px 0;
+  padding: 12px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#login-status {
+  margin: 16px 0 0;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+.login-footer {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+  color: #64748b;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Adaptacion para tablets y celulares */
+
+@media (max-width: 768px) {
+  .login-container {
+    grid-template-columns: 1fr;
+    max-width: 480px;
+  }
+
+  .login-brand {
+    padding: 28px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .login-logo {
+    width: 54px;
+    height: 54px;
+    margin-bottom: 14px;
+  }
+
+  .login-brand h1 {
+    font-size: 28px;
+  }
+
+  .login-brand p {
+    font-size: 14px;
+  }
+
+  .login-description {
+    margin-top: 16px;
+    padding-top: 12px;
+    font-size: 12px;
+  }
+
+  .login-panel {
+    padding: 32px;
+  }
+}
+
+@media (max-width: 400px) {
+  .login-screen {
+    padding: 12px;
+  }
+
+  .login-panel {
+    padding: 24px;
+  }
+
+  .login-brand {
+    padding: 24px;
+  }
+}
