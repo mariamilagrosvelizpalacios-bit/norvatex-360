@@ -1,3 +1,4 @@
+import { loadRealData } from './repository-supabase.js';
 // NORVATEX 360 V2.0
 // Control de sesion y autenticacion
 
@@ -191,3 +192,25 @@ onAuthChange((event, session) => {
 });
 
 initializeSession();
+window.testSupabase = async function () {
+  try {
+    const data = await loadRealData();
+
+    console.table({
+      perfil: data.profile.role,
+      clientes: data.customers.length,
+      productos: data.products.length,
+      pedidos: data.orders.length,
+      detallePedidos: data.orderItems.length,
+      inventario: data.inventory.length,
+      requerimientos: data.requirements.length,
+      reservas: data.reservations.length,
+      pagos: data.payments.length
+    });
+
+    console.log('LECTURA SUPABASE EXITOSA');
+
+  } catch (error) {
+    console.error('ERROR SUPABASE:', error.message);
+  }
+};
