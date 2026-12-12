@@ -1,3 +1,4 @@
+import { buildDashboard } from './adapter-supabase.js';
 import { loadRealData } from './repository-supabase.js';
 // NORVATEX 360 V2.0
 // Control de sesion y autenticacion
@@ -212,5 +213,46 @@ window.testSupabase = async function () {
 
   } catch (error) {
     console.error('ERROR SUPABASE:', error.message);
+  }
+};
+
+window.testDashboard = async function () {
+  try {
+    const data = await loadRealData();
+    const dashboard = buildDashboard(data);
+
+    console.table({
+      perfil: data.profile.role,
+      clientes: dashboard.totalCustomers,
+      productos: dashboard.totalProducts,
+      pedidos: dashboard.totalOrders,
+      pedidosEntregados: dashboard.deliveredOrders,
+      importeTotal: dashboard.totalAmount,
+      pagosVerificados: dashboard.verifiedAmount,
+      saldoPendiente: dashboard.outstandingBalance,
+      porcentajeCobrado:
+        dashboard.paymentPercentage.toFixed(2) + '%',
+      rollos: dashboard.totalRolls,
+      metros: dashboard.totalMeters
+    });
+
+    console.table(dashboard.counts);
+
+    if (data.isAdmin) {
+      console.table(dashboard.inventory);
+
+      console.table({
+        inventarioFisico: dashboard.physicalInventoryValue,
+        inventarioDisponible: dashboard.inventoryValue,
+        inventarioReservado:
+          dashboard.physicalInventoryValue -
+          dashboard.inventoryValue
+      });
+    }
+
+    console.log('DASHBOARD SUPABASE EXITOSO');
+
+  } catch (error) {
+    console.error('ERROR DASHBOARD:', error.message);
   }
 };
