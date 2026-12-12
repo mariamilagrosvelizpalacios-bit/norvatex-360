@@ -4,6 +4,13 @@ import {addMovement, addOrder, find, positive, saveClient, saveProduction, stock
 import * as views from './modules/views.js';
 import * as forms from './modules/forms.js';
 import {btn, e, icon, num, select} from './modules/ui.js';
+import {mountAssistant, unmountAssistant} from './modules/assistant.js';
+
+// Acceso de demostración (prototipo académico): la contraseña se compara por su hash SHA-256.
+// En producción se reemplaza por un servicio de autenticación real (p. ej. Supabase Auth o Microsoft Entra ID).
+const ADMIN_USER='admin@norvatex.pe';
+const ADMIN_HASH='e27c229aee4506401ee2691ee26d195de1d09f65c32cbba32f6abf72af8d4a0c';
+const session=globalThis.sessionStorage;
 
 const content=document.querySelector('#content');
 const sidebar=document.querySelector('#sidebar');
@@ -16,6 +23,7 @@ const filters={};
 let repository, data, scenario, mode, clientId, route, activeDialog, toastTimer, mobileNav=false;
 
 function portal() { return mode==='portal'; }
+function currentClient() { return clientId ? data?.clients.find(c=>c.id===clientId) : undefined; }
 function availableRoutes() { return portal()?['catalog','orders']:Object.keys(routes); }
 function routeName(key) { return portal() && key==='orders'?'Mis pedidos':routes[key]; }
 function requestedRoute() {
@@ -45,18 +53,21 @@ function renderShell() {
   sidebar.innerHTML='<a class="brand" href="#'+hashes[availableRoutes()[0]]+'" data-action="route" data-id="'+availableRoutes()[0]+'"><img src="./assets/logo.svg" alt=""><span><strong>NORVATEX <b>360</b></strong><small>Distribuidora textil</small></span></a>'+
     '<nav aria-label="Navegación principal"><p>'+ (portal()?'PORTAL MAYORISTA':'GESTIÓN COMERCIAL')+'</p>'+availableRoutes().filter(k=>k!=='settings').map(navLink).join('')+
     (portal()?'':'<p class="system-label">SISTEMA</p>'+navLink('settings'))+'</nav>'+
-    '<div class="side-footer"><div class="avatar">'+(portal()?'CM':'AD')+'</div><div><strong>'+(portal()?'Cliente mayorista':'Administración')+'</strong><small>'+(portal()?'Portal de pedidos':'Distribuidora Norvatex')+'</small></div></div>';
+    '<div class="side-footer"><div class="avatar">'+(portal()?(currentClient()?'CM':'IN'):'AD')+'</div><div><strong>'+(portal()?e(currentClient()?.name ?? 'Invitado'):'Administración')+'</strong><small>'+(portal()?'Portal mayorista':'Distribuidora Norvatex')+'</small></div></div>';
   topbar.innerHTML='<div class="breadcrumb"><button type="button" class="icon-button toggle" aria-label="Menú" aria-expanded="'+mobileNav+'" data-action="menu">'+icon('menu')+'</button><span>Inicio</span><b>/</b><strong>'+routeName(route)+'</strong></div>'+
     '<div class="top-actions"><span class="prototype"><i></i>Prototipo académico – Datos ficticios</span>'+
-    (portal()?select('profile',data.clients.map(c=>[c.id,c.name]),clientId,'data-profile aria-label="Cliente simulado"'):'')+
-    '<div class="role-select">'+icon(portal()?'clients':'inventory')+select('role',[['admin','Vista administrativa'],['portal','Vista del cliente']],mode,'data-role aria-label="Modo de vista"')+'</div></div>';
+    (portal()
+      ?(currentClient()?'<span class="session-chip">'+icon('clients')+'<span>'+e(currentClient().name)+'</span><button type="button" class="link-button" data-action="client-exit">Salir</button></span>':'')+
+        '<button type="button" class="btn secondary admin-access" data-action="login">'+icon('settings')+'Acceso administrador</button>'
+      :'<span class="session-chip admin">'+icon('inventory')+'<span>Administrador</span></span><button type="button" class="btn secondary" data-action="logout">'+icon('close')+'Cerrar sesión</button>')+
+    '</div>';
 }
 function renderContent() {
   const currentFilters=filters[mode+route] ?? {};
   const args=[data,currentFilters];
   const pages={
     dashboard:()=>views.dashboard(...args,scenario), catalog:()=>views.catalog(...args,portal()),
-    orders:()=>views.orders(...args,portal()?clientId:''), clients:()=>views.clients(...args),
+    orders:()=>portal()&&!currentClient()?views.clientAccess():views.orders(...args,portal()?clientId:''), clients:()=>views.clients(...args),
     inventory:()=>views.inventory(data), production:()=>views.production(...args),settings:()=>views.settings(scenario)
   };
   content.innerHTML=pages[route]();
@@ -64,7 +75,7 @@ function renderContent() {
 function render() { renderShell(); renderContent(); }
 function reload() {
   data=repository.read(scenario);
-  if (!data.clients.some(c=>c.id===clientId)) clientId=data.clients[0]?.id;
+  if (clientId && !data.clients.some(c=>c.id===clientId)) { clientId=null; session.removeItem('norvatex:client'); }
 }
 function openDialog(title, body, options = {}) {
   if (dialog.open) dialog.close();
@@ -108,6 +119,11 @@ function openDialog(title, body, options = {}) {
   return form;
 }
 function startOrder(productId) {
+  if (portal() && !currentClient()) {
+    setRoute('orders');
+    notify('Identifícate con tu código de cliente y correo para enviar una solicitud.',true);
+    return;
+  }
   const isPortal=portal();
   const profile=clientId;
   const requestId=globalThis.crypto?.randomUUID?.() ?? Date.now()+'-'+Math.random();
@@ -195,6 +211,61 @@ function resetScenario() {
   });
 }
 
+async function sha256(text) {
+  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function enterAdmin() {
+  mode='admin';
+  route='dashboard';
+  history.pushState(null,'','#'+hashes.dashboard);
+  mountAssistant().catch(()=>notify('No se pudo cargar el Asistente Norvatex.',true));
+}
+function login() {
+  const form=openDialog('Acceso administrador',
+    '<p class="muted">Ingresa con tu cuenta de administración para ver el panel de gestión y el Asistente Norvatex (IA).</p>'+
+    '<label class="field"><span>Correo</span><input name="user" type="email" autocomplete="username" required></label>'+
+    '<label class="field"><span>Contraseña</span><input name="password" type="password" autocomplete="current-password" required></label>'+
+    '<p class="login-hint">Prototipo académico · usuario de demostración: <b>admin@norvatex.pe</b></p>',
+    {label:'Ingresar', save:async form=>{
+      const {user,password}=forms.values(form);
+      if (user.trim().toLowerCase()!==ADMIN_USER || await sha256(password)!==ADMIN_HASH) throw new Error('Correo o contraseña incorrectos.');
+      session.setItem('norvatex:session','admin');
+      enterAdmin();
+      return 'Sesión iniciada. Bienvenido al panel de gestión.';
+    }});
+  form.elements.user.focus();
+}
+function logout() {
+  session.removeItem('norvatex:session');
+  unmountAssistant();
+  mode='portal';
+  setRoute('catalog');
+  notify('Sesión cerrada.');
+}
+function verifyClient() {
+  const box=content.querySelector('.client-access');
+  const code=box.querySelector('[name=client-code]').value.trim().toUpperCase();
+  const mail=box.querySelector('[name=client-email]').value.trim().toLowerCase();
+  const error=box.querySelector('.form-error');
+  const client=data.clients.find(c=>c.id.toUpperCase()===code && String(c.email).toLowerCase()===mail);
+  if (!code || !mail || !client) {
+    error.hidden=false;
+    error.textContent=!code || !mail?'Completa tu código de cliente y tu correo registrado.':'Los datos no coinciden con ningún cliente registrado.';
+    return;
+  }
+  clientId=client.id;
+  session.setItem('norvatex:client',clientId);
+  render();
+  notify('Hola, '+client.name+'. Estos son tus pedidos.');
+}
+function exitClient() {
+  clientId=null;
+  session.removeItem('norvatex:client');
+  render();
+  notify('Saliste de tu cuenta de cliente.');
+}
+
 const adminActions={
   client:showClient, product:showProduct, movement:showMovement, production:showProduction, reset:resetScenario,
   history:id=>{const client=find(data.clients,id,'Cliente');openDialog('Historial · '+client.name,forms.history(data,client),{wide:true});},
@@ -211,6 +282,7 @@ const adminActions={
 };
 const actions={
   route:setRoute, 'new-order':startOrder, order:showOrder,
+  login:()=>{ if (portal()) login(); }, logout, 'client-verify':verifyClient, 'client-exit':exitClient,
   menu:()=>{mobileNav=!mobileNav;renderShell();topbar.querySelector('.toggle').focus();},
   close:()=>{if (!activeDialog?.busy) dialog.close();},
   'add-line':()=>{
@@ -254,18 +326,13 @@ document.addEventListener('input',event=>{
   if (activeDialog.kind==='order' && element.closest('.line')) forms.updateEstimate(form);
   if (activeDialog.kind==='production' && element.name==='rolls') forms.refreshProductionForm(form,data,activeDialog.op);
 });
+content.addEventListener('keydown',event=>{
+  if (event.key==='Enter' && event.target.closest('.client-access')) { event.preventDefault(); verifyClient(); }
+});
 document.addEventListener('change',event=>{
   const element=event.target;
   if (element.matches('select[data-filter]')) applyFilter(element);
-  else if (element.matches('[data-role]')) {
-    mode=element.value;
-    localStorage.setItem('norvatex:role',mode);
-    setRoute(portal()?'catalog':'dashboard');
-  } else if (element.matches('[data-profile]')) {
-    clientId=element.value;
-    localStorage.setItem('norvatex:client',clientId);
-    renderContent();
-  } else if (element.matches('[data-scenario]')) {
+  else if (element.matches('[data-scenario]')) {
     scenario=element.value;
     localStorage.setItem('norvatex:scenario',scenario);
     for (const key of Object.keys(filters)) delete filters[key];
@@ -285,6 +352,7 @@ document.addEventListener('change',event=>{
 window.addEventListener('hashchange',()=>{
   if (!repository || location.hash==='#content') return;
   route=requestedRoute();
+  if (location.hash!=='#'+hashes[route]) history.replaceState(null,'','#'+hashes[route]);
   render();
 });
 window.addEventListener('storage',event=>{
@@ -293,11 +361,14 @@ window.addEventListener('storage',event=>{
 try {
   repository=createRepository(localStorage,await loadSeed());
   scenario=localStorage.getItem('norvatex:scenario')==='control'?'control':'demo';
-  mode=localStorage.getItem('norvatex:role')==='portal'?'portal':'admin';
-  clientId=localStorage.getItem('norvatex:client');
+  localStorage.removeItem('norvatex:role');
+  mode=session.getItem('norvatex:session')==='admin'?'admin':'portal';
+  clientId=session.getItem('norvatex:client');
   reload();
   route=requestedRoute();
+  if (location.hash && location.hash!=='#'+hashes[route]) history.replaceState(null,'','#'+hashes[route]);
   render();
+  if (!portal()) mountAssistant().catch(()=>notify('No se pudo cargar el Asistente Norvatex.',true));
 } catch (error) {
   content.innerHTML='<div class="panel empty"><h1>No se pudo iniciar NORVATEX 360</h1><p>'+e(error.message)+'</p><p>Abre la aplicación desde un servidor HTTP y comprueba que el navegador permite el almacenamiento local.</p></div>';
 }

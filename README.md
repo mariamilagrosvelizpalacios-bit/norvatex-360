@@ -27,6 +27,13 @@ Proyecto académico de la Maestría en Inteligencia Artificial para la Gestión 
 - Subtotal en PEN = metros de la línea × precio por metro, redondeado a dos decimales.
 - Total del pedido = suma en céntimos de los subtotales.
 
+## Accesos y Asistente IA (v1.2)
+
+- **Portal mayorista (público).** Al abrir la aplicación se muestra el catálogo. En **Mis pedidos**, el cliente se identifica con su **código de cliente y correo registrado** y solo ve los pedidos de su empresa. Para enviar una solicitud también debe identificarse. Cliente de prueba: `CLI016` · `cliente16@example.invalid`.
+- **Acceso administrador.** Botón **Acceso administrador** en la barra superior. Usuario de demostración: `admin@norvatex.pe` · contraseña `Norvatex2026`. La sesión dura mientras la pestaña esté abierta (sessionStorage) y se cierra con **Cerrar sesión**.
+- **Asistente Norvatex (IA).** El chat del agente de n8n (`modules/assistant.js` y `assistant.css`) se carga **solo** en la vista administrativa y se elimina al cerrar sesión. El portal de clientes no tiene acceso al agente.
+- **Alcance del prototipo.** La validación del acceso ocurre en el navegador (la contraseña se compara por hash SHA-256). En producción se reemplaza por un servicio de autenticación real (por ejemplo, Supabase Auth o Microsoft Entra ID) y el webhook de n8n se protege con autenticación.
+
 ## Ejecución local
 
 Desde la raíz del repositorio, con Python 3 instalado:

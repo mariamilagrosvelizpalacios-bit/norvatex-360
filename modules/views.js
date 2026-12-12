@@ -136,3 +136,13 @@ export function settings(scenario) {
       '<p>La demostración incluye pedidos, producción y movimientos de ejemplo. El escenario de prueba empieza con los saldos iniciales y los registros operativos vacíos.</p>'+
       btn('Restablecer '+(scenario==='demo'?'demostración':'escenario de prueba'),'reset','','danger','refresh')+'</div>');
 }
+export function clientAccess() {
+  return pageHead('Mis pedidos','Consulta el estado de tus solicitudes mayoristas.')+
+    '<section class="panel client-access"><div class="access-intro">'+icon('orders')+'<div><h2>Identifícate para ver tus pedidos</h2>'+
+    '<p>Ingresa tu código de cliente y el correo registrado en Norvatex. Solo verás los pedidos de tu empresa.</p></div></div>'+
+    '<div class="form-grid">'+field('Código de cliente',input('client-code','','text','placeholder="Ej. CLI016" autocomplete="off"'))+
+    field('Correo registrado',input('client-email','','email','placeholder="correo@empresa.com" autocomplete="email"'))+'</div>'+
+    '<p class="form-error" role="alert" hidden></p>'+
+    '<div class="access-actions">'+btn('Ver mis pedidos','client-verify','','primary','arrow')+
+    '<small class="login-hint">Prototipo académico · cliente de prueba: <b>CLI016</b> · <b>cliente16@example.invalid</b></small></div></section>';
+}
