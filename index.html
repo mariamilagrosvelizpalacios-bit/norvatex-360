@@ -20,5 +20,49 @@
 </div>
 <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
+  <!-- Asistente Norvatex (n8n) · pegar justo antes de </body> en index.html -->
+<link href="https://cdn.jsdelivr.net/npm/@n8n/chat@2/dist/style.css" rel="stylesheet" />
+<style>
+  :root {
+    --chat--color--primary: #102B49;
+    --chat--color--primary-shade-50: #0c2139;
+    --chat--color--primary--shade-100: #08172a;
+    --chat--color--secondary: #1f9e9a;
+    --chat--color-secondary-shade-50: #1a8784;
+    --chat--header--background: #102B49;
+    --chat--header--color: #ffffff;
+    --chat--toggle--background: #102B49;
+    --chat--toggle--hover--background: #1f9e9a;
+    --chat--window--width: 420px;
+    --chat--window--height: 620px;
+    --chat--message--font-size: 0.92rem;
+  }
+</style>
+<script type="module">
+  import { createChat } from 'https://cdn.jsdelivr.net/npm/@n8n/chat@2/dist/chat.bundle.es.js';
+
+  createChat({
+    webhookUrl: 'https://velizpmaria.app.n8n.cloud/webhook/aa66558f-9481-4210-8947-c8df8a7a9de8/chat',
+    mode: 'window',
+    showWelcomeScreen: false,
+    loadPreviousSession: false,
+    defaultLanguage: 'en',
+    initialMessages: [
+      '¡Hola! Soy el Asistente Norvatex 🤖',
+      'Puedo consultar pedidos, inventario, producción y clientes, y evaluar si podemos aceptar un pedido. ¿En qué te ayudo?'
+    ],
+    i18n: {
+      en: {
+        title: 'Asistente Norvatex',
+        subtitle: 'Copiloto de operaciones · IA',
+        footer: 'Respuestas generadas por IA con datos del sistema. Verifica decisiones importantes.',
+        getStarted: 'Nueva conversación',
+        inputPlaceholder: 'Escribe tu consulta…',
+        closeButtonTooltip: 'Cerrar'
+      }
+    }
+  });
+</script>
+
 </body>
 </html>
