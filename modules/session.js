@@ -331,26 +331,7 @@ async function showAuthenticated(profile) {
       wrapper.append(table);
       inventory.append(wrapper);
       body.append(inventory);
-
-      const agent = panel();
-      agent.id = 'norva-ai';
-
-      agent.append(
-        element('h2', 'NorvaAI', {
-          color: '#087f8c',
-          fontSize: '26px'
-        }),
-        element('p',
-          'Asistente inteligente para la gestión empresarial.', {
-          margin: '10px 0'
-        }),
-        element('p',
-          'Integración del modelo de inteligencia artificial pendiente.', {
-          color: '#64748b'
-        })
-      );
-
-      body.append(agent);
+      
     }
 
     const refresh = button('Actualizar indicadores');
