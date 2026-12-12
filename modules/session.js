@@ -1,7 +1,6 @@
+
 import { buildDashboard } from './adapter-supabase.js';
 import { loadRealData } from './repository-supabase.js';
-// NORVATEX 360 V2.0
-// Control de sesion y autenticacion
 
 import {
   signIn,
@@ -11,19 +10,64 @@ import {
   onAuthChange
 } from './auth.js';
 
-const loginScreen = document.getElementById('login-screen');
-const loginForm = document.getElementById('login-form');
-const loginEmail = document.getElementById('login-email');
-const loginPassword = document.getElementById('login-password');
-const loginButton = document.getElementById('login-button');
-const loginError = document.getElementById('login-error');
-const loginStatus = document.getElementById('login-status');
-const shell = document.getElementById('shell');
-const content = document.getElementById('content');
-const skipLink = document.getElementById('skip-link');
+const $ = id => document.getElementById(id);
+
+const loginScreen = $('login-screen');
+const loginForm = $('login-form');
+const loginEmail = $('login-email');
+const loginPassword = $('login-password');
+const loginButton = $('login-button');
+const loginError = $('login-error');
+const loginStatus = $('login-status');
+const shell = $('shell');
+const content = $('content');
+const skipLink = $('skip-link');
 
 let currentProfile = null;
 let busy = false;
+let generation = 0;
+
+const money = value =>
+  new Intl.NumberFormat('es-PE', {
+    style: 'currency',
+    currency: 'PEN'
+  }).format(value);
+
+const number = value =>
+  new Intl.NumberFormat('es-PE', {
+    maximumFractionDigits: 3
+  }).format(value);
+
+function element(tag, text, styles = {}) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  Object.assign(node.style, styles);
+  return node;
+}
+
+function button(text) {
+  const node = element('button', text, {
+    background: '#087f8c',
+    color: '#fff',
+    border: 'none',
+    padding: '11px 18px',
+    borderRadius: '8px',
+    cursor: 'pointer'
+  });
+  node.type = 'button';
+  return node;
+}
+
+function panel() {
+  return element('section', undefined, {
+    background: '#fff',
+    color: '#163047',
+    padding: '22px',
+    borderRadius: '14px',
+    boxShadow: '0 3px 15px #0000000d',
+    marginBottom: '18px'
+  });
+}
 
 function showError(message) {
   loginError.textContent = message;
@@ -35,94 +79,307 @@ function clearError() {
   loginError.hidden = true;
 }
 
-function setLoading(loading) {
-  busy = loading;
-  loginButton.disabled = loading;
-
-  loginButton.textContent = loading
+function setLoading(value) {
+  busy = value;
+  loginButton.disabled = value;
+  loginButton.textContent = value
     ? 'Verificando...'
     : 'Iniciar sesión';
 }
 
 function showLogin() {
+  generation++;
   currentProfile = null;
-
   shell.hidden = true;
   skipLink.hidden = true;
   content.replaceChildren();
-
   loginScreen.hidden = false;
   loginPassword.value = '';
   loginStatus.textContent = 'Ingresa tus credenciales';
-
   setLoading(false);
 }
 
-function showAuthenticated(profile) {
+function metric(label, value) {
+  const card = panel();
+
+  card.append(
+    element('p', label, {
+      color: '#64748b',
+      fontSize: '14px'
+    }),
+    element('h2', value, {
+      color: '#123047',
+      fontSize: '27px',
+      margin: '12px 0 0'
+    })
+  );
+
+  return card;
+}
+
+async function showAuthenticated(profile) {
+  const request = ++generation;
   currentProfile = profile;
 
   loginPassword.value = '';
   loginScreen.hidden = true;
   shell.hidden = false;
   skipLink.hidden = false;
-
   content.replaceChildren();
 
-  const container = document.createElement('section');
-  container.style.padding = '32px';
+  const container = element('section', undefined, {
+    padding: '24px',
+    maxWidth: '1450px',
+    margin: 'auto'
+  });
 
-  const title = document.createElement('h1');
-  title.textContent = 'NORVATEX 360 V2.0';
+  const header = element('section', undefined, {
+    background: '#123047',
+    color: '#fff',
+    borderRadius: '14px',
+    padding: '26px',
+    marginBottom: '22px'
+  });
 
-  const welcome = document.createElement('p');
-  welcome.textContent =
-    'Bienvenido, ' + (profile.fullName || profile.email);
+  const logout = button('Cerrar sesión');
 
-  const role = document.createElement('p');
-  role.textContent =
-    'Perfil: ' +
-    (profile.role === 'admin'
-      ? 'Administrador'
-      : 'Cliente');
-
-  const status = document.createElement('p');
-  status.textContent =
-    'Autenticación con Supabase exitosa.';
-
-  const notice = document.createElement('p');
-  notice.textContent =
-    'La integración del panel de gestión está en proceso.';
-
-  const logoutButton = document.createElement('button');
-  logoutButton.type = 'button';
-  logoutButton.textContent = 'Cerrar sesión';
-
-  logoutButton.addEventListener('click', async () => {
-    logoutButton.disabled = true;
-
+  logout.addEventListener('click', async () => {
+    logout.disabled = true;
     try {
       await signOut();
       showLogin();
-    } catch (error) {
-      status.textContent =
-        'No se pudo cerrar la sesión. Intenta nuevamente.';
-      logoutButton.disabled = false;
+    } catch {
+      logout.disabled = false;
+      alert('No se pudo cerrar la sesión.');
     }
   });
 
-  container.append(
-    title,
-    welcome,
-    role,
-    status,
-    notice,
-    logoutButton
+  header.append(
+    element('h1', 'NORVATEX 360', {
+      color: '#fff',
+      fontSize: '32px'
+    }),
+    element('p', 'Gestión comercial y operativa textil', {
+      color: '#b8e0e5',
+      marginBottom: '12px'
+    }),
+    element('p', 'Bienvenido, ' +
+      (profile.fullName || profile.email)),
+    element('p', 'Perfil: ' +
+      (profile.role === 'admin'
+        ? 'Administrador'
+        : 'Cliente'), {
+      marginBottom: '14px'
+    }),
+    logout
   );
 
-  content.appendChild(container);
+  const body = element('div', 'Cargando indicadores...');
+
+  container.append(header, body);
+  content.append(container);
+
+  try {
+    const data = await loadRealData();
+
+    if (request !== generation ||
+        currentProfile?.id !== profile.id) return;
+
+    const dashboard = buildDashboard(data);
+
+    body.replaceChildren();
+
+    const grid = element('div', undefined, {
+      display: 'grid',
+      gridTemplateColumns:
+        'repeat(auto-fit,minmax(210px,1fr))',
+      gap: '14px'
+    });
+
+    grid.append(
+      metric('Pedidos registrados',
+        number(dashboard.totalOrders)),
+      metric('Importe de pedidos',
+        money(dashboard.totalAmount)),
+      metric('Pagos verificados',
+        money(dashboard.verifiedAmount)),
+      metric('Saldo por cobrar',
+        money(dashboard.outstandingBalance)),
+      metric('Metros solicitados',
+        number(dashboard.totalMeters)),
+      metric('Porcentaje cobrado',
+        dashboard.paymentPercentage.toFixed(2) + '%')
+    );
+
+    if (data.isAdmin) {
+      grid.append(
+        metric('Clientes registrados',
+          number(dashboard.totalCustomers)),
+        metric('Inventario disponible valorizado',
+          money(dashboard.inventoryValue))
+      );
+    }
+
+    body.append(grid);
+
+    const states = panel();
+
+    states.append(
+      element('h2', 'Estado de pedidos', {
+        marginBottom: '16px'
+      })
+    );
+
+    for (const [name, count] of
+         Object.entries(dashboard.counts)) {
+
+      const row = element('div', undefined, {
+        marginBottom: '12px'
+      });
+
+      const track = element('div', undefined, {
+        height: '9px',
+        background: '#e2e8f0',
+        borderRadius: '8px',
+        overflow: 'hidden',
+        marginTop: '5px'
+      });
+
+      const width = dashboard.totalOrders
+        ? count / dashboard.totalOrders * 100
+        : 0;
+
+      track.append(
+        element('div', undefined, {
+          width: width + '%',
+          height: '100%',
+          background: '#087f8c'
+        })
+      );
+
+      row.append(
+        element('p', name + ': ' + count),
+        track
+      );
+
+      states.append(row);
+    }
+
+    body.append(states);
+
+    if (data.isAdmin) {
+      const inventory = panel();
+
+      inventory.append(
+        element('h2', 'Disponibilidad de materia prima', {
+          marginBottom: '16px'
+        })
+      );
+
+      const table = element('table', undefined, {
+        width: '100%',
+        borderCollapse: 'collapse'
+      });
+
+      const head = element('thead');
+      const headRow = element('tr');
+
+      for (const label of [
+        'Insumo', 'Físico', 'Reservado', 'Disponible'
+      ]) {
+        headRow.append(
+          element('th', label, {
+            padding: '10px',
+            textAlign: 'left',
+            background: '#123047',
+            color: '#fff'
+          })
+        );
+      }
+
+      head.append(headRow);
+      table.append(head);
+
+      const tbody = element('tbody');
+
+      for (const item of dashboard.inventory) {
+        const tr = element('tr');
+
+        for (const value of [
+          item.name,
+          number(item.physical) + ' ' + item.unit,
+          number(item.reserved) + ' ' + item.unit,
+          number(item.available) + ' ' + item.unit
+        ]) {
+          tr.append(
+            element('td', value, {
+              padding: '10px',
+              borderBottom: '1px solid #e2e8f0'
+            })
+          );
+        }
+
+        tbody.append(tr);
+      }
+
+      table.append(tbody);
+
+      const wrapper = element('div', undefined, {
+        overflowX: 'auto'
+      });
+
+      wrapper.append(table);
+      inventory.append(wrapper);
+      body.append(inventory);
+
+      const agent = panel();
+      agent.id = 'norva-ai';
+
+      agent.append(
+        element('h2', 'NorvaAI', {
+          color: '#087f8c',
+          fontSize: '26px'
+        }),
+        element('p',
+          'Asistente inteligente para la gestión empresarial.', {
+          margin: '10px 0'
+        }),
+        element('p',
+          'Integración del modelo de inteligencia artificial pendiente.', {
+          color: '#64748b'
+        })
+      );
+
+      body.append(agent);
+    }
+
+    const refresh = button('Actualizar indicadores');
+
+    refresh.addEventListener('click', () => {
+      showAuthenticated(profile);
+    });
+
+    body.append(
+      refresh,
+      element('p',
+        'Fuente: Supabase | Prototipo académico DEMODAY', {
+        color: '#64748b',
+        fontSize: '12px',
+        marginTop: '20px'
+      })
+    );
+
+  } catch (error) {
+    if (request !== generation) return;
+
+    body.textContent =
+      'No se pudo cargar el panel. Intenta actualizar la página.';
+
+    console.error('Dashboard:', error.message);
+  }
 }
 
-loginForm.addEventListener('submit', async (event) => {
+loginForm.addEventListener('submit', async event => {
   event.preventDefault();
 
   if (busy) return;
@@ -130,23 +387,19 @@ loginForm.addEventListener('submit', async (event) => {
   clearError();
   setLoading(true);
 
-  loginStatus.textContent = 'Validando credenciales...';
-
   try {
     const profile = await signIn(
       loginEmail.value,
       loginPassword.value
     );
 
-    showAuthenticated(profile);
+    await showAuthenticated(profile);
 
-  } catch (error) {
+  } catch {
     showLogin();
-
     showError(
       'No se pudo iniciar sesión. Verifica tus credenciales.'
     );
-
   } finally {
     setLoading(false);
   }
@@ -172,15 +425,11 @@ async function initializeSession() {
       return;
     }
 
-    showAuthenticated(profile);
+    await showAuthenticated(profile);
 
-  } catch (error) {
+  } catch {
     showLogin();
-
-    showError(
-      'No se pudo validar la sesión. Intenta nuevamente.'
-    );
-
+    showError('No se pudo validar la sesión.');
   } finally {
     setLoading(false);
   }
@@ -193,66 +442,4 @@ onAuthChange((event, session) => {
 });
 
 initializeSession();
-window.testSupabase = async function () {
-  try {
-    const data = await loadRealData();
 
-    console.table({
-      perfil: data.profile.role,
-      clientes: data.customers.length,
-      productos: data.products.length,
-      pedidos: data.orders.length,
-      detallePedidos: data.orderItems.length,
-      inventario: data.inventory.length,
-      requerimientos: data.requirements.length,
-      reservas: data.reservations.length,
-      pagos: data.payments.length
-    });
-
-    console.log('LECTURA SUPABASE EXITOSA');
-
-  } catch (error) {
-    console.error('ERROR SUPABASE:', error.message);
-  }
-};
-
-window.testDashboard = async function () {
-  try {
-    const data = await loadRealData();
-    const dashboard = buildDashboard(data);
-
-    console.table({
-      perfil: data.profile.role,
-      clientes: dashboard.totalCustomers,
-      productos: dashboard.totalProducts,
-      pedidos: dashboard.totalOrders,
-      pedidosEntregados: dashboard.deliveredOrders,
-      importeTotal: dashboard.totalAmount,
-      pagosVerificados: dashboard.verifiedAmount,
-      saldoPendiente: dashboard.outstandingBalance,
-      porcentajeCobrado:
-        dashboard.paymentPercentage.toFixed(2) + '%',
-      rollos: dashboard.totalRolls,
-      metros: dashboard.totalMeters
-    });
-
-    console.table(dashboard.counts);
-
-    if (data.isAdmin) {
-      console.table(dashboard.inventory);
-
-      console.table({
-        inventarioFisico: dashboard.physicalInventoryValue,
-        inventarioDisponible: dashboard.inventoryValue,
-        inventarioReservado:
-          dashboard.physicalInventoryValue -
-          dashboard.inventoryValue
-      });
-    }
-
-    console.log('DASHBOARD SUPABASE EXITOSO');
-
-  } catch (error) {
-    console.error('ERROR DASHBOARD:', error.message);
-  }
-};
