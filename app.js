@@ -1,9 +1,9 @@
 import {saveFactors} from './modules/inventory.js';
 import {createRepository, loadSeed} from './modules/repository.js';
-import {addMovement, addOrder, find, positive, saveClient, saveProduction, stock, updateOrder} from './modules/domain.js';
+import {addMovement, addOrder, find, positive, registerClient, saveClient, saveProduction, stock, updateOrder} from './modules/domain.js';
 import * as views from './modules/views.js';
 import * as forms from './modules/forms.js';
-import {btn, e, icon, num, select} from './modules/ui.js';
+import {btn, e, icon, num, select, today} from './modules/ui.js';
 import {mountAssistant, unmountAssistant} from './modules/assistant.js';
 
 // Acceso de demostración (prototipo académico): la contraseña se compara por su hash SHA-256.
@@ -57,7 +57,7 @@ function renderShell() {
   topbar.innerHTML='<div class="breadcrumb"><button type="button" class="icon-button toggle" aria-label="Menú" aria-expanded="'+mobileNav+'" data-action="menu">'+icon('menu')+'</button><span>Inicio</span><b>/</b><strong>'+routeName(route)+'</strong></div>'+
     '<div class="top-actions"><span class="prototype"><i></i>Prototipo académico – Datos ficticios</span>'+
     (portal()
-      ?(currentClient()?'<span class="session-chip">'+icon('clients')+'<span>'+e(currentClient().name)+'</span><button type="button" class="link-button" data-action="client-exit">Salir</button></span>':'')+
+      ?(currentClient()?'<span class="session-chip">'+icon('clients')+'<span>'+e(currentClient().name)+' <small>'+e(currentClient().id)+'</small></span><button type="button" class="link-button" data-action="client-exit">Salir</button></span>':'')+
         '<button type="button" class="btn secondary admin-access" data-action="login">'+icon('settings')+'Acceso administrador</button>'
       :'<span class="session-chip admin">'+icon('inventory')+'<span>Administrador</span></span><button type="button" class="btn secondary" data-action="logout">'+icon('close')+'Cerrar sesión</button>')+
     '</div>';
@@ -121,7 +121,7 @@ function openDialog(title, body, options = {}) {
 function startOrder(productId) {
   if (portal() && !currentClient()) {
     setRoute('orders');
-    notify('Identifícate con tu código de cliente y correo para enviar una solicitud.',true);
+    notify('Ingresa con tu código de cliente o regístrate para enviar una solicitud.',true);
     return;
   }
   const isPortal=portal();
@@ -246,18 +246,40 @@ function logout() {
 function verifyClient() {
   const box=content.querySelector('.client-access');
   const code=box.querySelector('[name=client-code]').value.trim().toUpperCase();
-  const mail=box.querySelector('[name=client-email]').value.trim().toLowerCase();
+  const contact=box.querySelector('[name=client-contact]').value.trim().toLowerCase();
   const error=box.querySelector('.form-error');
-  const client=data.clients.find(c=>c.id.toUpperCase()===code && String(c.email).toLowerCase()===mail);
-  if (!code || !mail || !client) {
+  const digits=value=>String(value ?? '').replace(/\D/g,'');
+  const client=data.clients.find(c=>c.id.toUpperCase()===code &&
+    ((c.email && String(c.email).toLowerCase()===contact) || (digits(contact) && digits(c.phone)===digits(contact))));
+  if (!code || !contact || !client) {
     error.hidden=false;
-    error.textContent=!code || !mail?'Completa tu código de cliente y tu correo registrado.':'Los datos no coinciden con ningún cliente registrado.';
+    error.textContent=!code || !contact?'Completa tu código de cliente y tu correo o teléfono registrado.':'Los datos no coinciden con ningún cliente registrado.';
     return;
   }
   clientId=client.id;
   session.setItem('norvatex:client',clientId);
   render();
   notify('Hola, '+client.name+'. Estos son tus pedidos.');
+}
+function trackOrder() {
+  const box=content.querySelector('.track-box');
+  const code=box.querySelector('[name=order-code]').value.trim().toUpperCase();
+  const error=box.querySelector('.form-error');
+  error.hidden=Boolean(code);
+  error.textContent=code?'':'Escribe el código de tu pedido.';
+  box.querySelector('.track-result').innerHTML=code?views.trackResult(data.orders.find(o=>o.id.toUpperCase()===code)):'';
+}
+function startRegistration() {
+  const form=openDialog('Registro de nuevo cliente',views.registerForm(),{label:'Registrarme',
+    save:async form=>{
+      const client=await repository.update(scenario,snapshot=>registerClient(snapshot,{...forms.values(form),date:today()}));
+      clientId=client.id;
+      session.setItem('norvatex:client',clientId);
+      route='orders';
+      history.pushState(null,'','#'+hashes.orders);
+      return 'Registro completado. Tu código de cliente es '+client.id+': guárdalo para ingresar y consultar tus pedidos.';
+    }});
+  form.elements.name.focus();
 }
 function exitClient() {
   clientId=null;
@@ -283,6 +305,7 @@ const adminActions={
 const actions={
   route:setRoute, 'new-order':startOrder, order:showOrder,
   login:()=>{ if (portal()) login(); }, logout, 'client-verify':verifyClient, 'client-exit':exitClient,
+  'track-order':()=>{ if (portal()) trackOrder(); }, 'client-register':()=>{ if (portal()) startRegistration(); },
   menu:()=>{mobileNav=!mobileNav;renderShell();topbar.querySelector('.toggle').focus();},
   close:()=>{if (!activeDialog?.busy) dialog.close();},
   'add-line':()=>{
@@ -327,7 +350,9 @@ document.addEventListener('input',event=>{
   if (activeDialog.kind==='production' && element.name==='rolls') forms.refreshProductionForm(form,data,activeDialog.op);
 });
 content.addEventListener('keydown',event=>{
-  if (event.key==='Enter' && event.target.closest('.client-access')) { event.preventDefault(); verifyClient(); }
+  if (event.key!=='Enter') return;
+  if (event.target.closest('.client-access input')) { event.preventDefault(); verifyClient(); }
+  else if (event.target.closest('.track-box input')) { event.preventDefault(); trackOrder(); }
 });
 document.addEventListener('change',event=>{
   const element=event.target;

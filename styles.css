@@ -174,11 +174,33 @@ dialog::backdrop{background:#0b243c9e}
 .admin-access .icon{width:15px;height:15px}
 .login-hint{display:block;color:var(--muted);font-size:11.5px;margin-top:8px}
 .client-access{max-width:720px}
-.client-access .access-intro{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
-.client-access .access-intro>.icon{width:40px;height:40px;padding:9px;border-radius:12px;background:#e6f6f9;color:var(--cyan);flex:none}
-.client-access h2{margin:0 0 4px;font-size:17px}
-.client-access p{margin:0;color:var(--muted)}
-.client-access .form-error{margin-top:10px}
+.access-card .access-intro,.client-access .access-intro{display:flex;gap:14px;align-items:flex-start;margin-bottom:16px}
+.access-card .access-intro>.icon,.client-access .access-intro>.icon{width:40px;height:40px;padding:9px;border-radius:12px;background:#e6f6f9;color:var(--cyan);flex:none}
+.access-card h2,.client-access h2{margin:0 0 4px;font-size:17px}
+.access-card .access-intro p,.client-access .access-intro p{margin:0;color:var(--muted)}
+.access-card .form-error{margin-top:10px}
 .access-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px}
 .access-actions .login-hint{margin:0}
 @media(max-width:700px){.admin-access{padding-inline:9px}.admin-access{font-size:0;gap:0}.admin-access .icon{margin:0}.session-chip>span{max-width:110px;overflow:hidden;text-overflow:ellipsis}}
+/* Portal: consulta rápida y registro */
+.access-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+.access-card.client-access{max-width:none}
+.inline-form{display:flex;gap:10px;align-items:flex-end}
+.inline-form .field{flex:1;margin:0}
+.register-cta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px dashed var(--line);color:var(--muted);font-size:12.5px}
+.session-chip small{color:var(--muted);font-weight:600;margin-left:2px}
+.track-result:empty{display:none}
+.track-card{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdfe}
+.track-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.track-steps{display:grid;grid-template-columns:repeat(5,1fr);list-style:none;margin:0 0 14px;padding:0;counter-reset:s}
+.track-steps li{position:relative;text-align:center;font-size:10.5px;color:#93a3b3;font-weight:650;padding-top:22px}
+.track-steps li i{position:absolute;top:0;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#e2eaf1;border:2px solid #fff;box-shadow:0 0 0 1px #d5dfe8;z-index:1}
+.track-steps li:not(:first-child)::before{content:'';position:absolute;top:6px;right:50%;width:100%;height:2px;background:#e2eaf1}
+.track-steps li.done,.track-steps li.current{color:#0e5f73}
+.track-steps li.done i{background:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.track-steps li.current i{background:var(--cyan);box-shadow:0 0 0 4px #cdeef5}
+.track-steps li.done::before,.track-steps li.current::before{background:var(--teal)}
+.track-lines{margin:10px 0 6px;padding-left:18px;font-size:12.5px;color:#2c4a63}
+.track-cancel{background:#f4f6f8;border-radius:8px;padding:10px 12px;color:#52606d;margin:0 0 12px}
+@media(max-width:900px){.access-grid{grid-template-columns:1fr}}
+.access-card{padding:18px 20px 20px}

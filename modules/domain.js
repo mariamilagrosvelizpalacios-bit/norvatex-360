@@ -63,6 +63,19 @@ export function saveClient(data, input, currentId) {
   else data.clients.push(client);
   return client;
 }
+// Autorregistro desde el portal mayorista: el correo es opcional.
+export function registerClient(data, input) {
+  const name = required(input.name, 'Razón social');
+  const city = required(input.city, 'Ciudad');
+  const phone = required(input.phone, 'Teléfono');
+  if (!/^000-000-\d{3}$/.test(phone)) throw new Error('Usa un teléfono ficticio con formato 000-000-000.');
+  const email = String(input.email ?? '').trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.invalid$/i.test(email)) throw new Error('Usa un correo ficticio con dominio .invalid o deja el campo vacío.');
+  if (data.clients.some(c => c.name.trim().toLowerCase() === name.toLowerCase())) throw new Error('Ya existe un cliente con esa razón social. Ingresa con tu código de cliente.');
+  const client = { id: nextId(data.clients, 'CLI'), name, city, phone, email, date: date(input.date, 'Fecha de registro'), type: 'Nuevo' };
+  data.clients.push(client);
+  return client;
+}
 export function addMovement(data, input) {
   const material = find(data.material, input.material, 'Insumo');
   const type = choice(input.type, ['Entrada', 'Salida'], 'Movimiento');

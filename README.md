@@ -29,7 +29,11 @@ Proyecto académico de la Maestría en Inteligencia Artificial para la Gestión 
 
 ## Accesos y Asistente IA (v1.2)
 
-- **Portal mayorista (público).** Al abrir la aplicación se muestra el catálogo. En **Mis pedidos**, el cliente se identifica con su **código de cliente y correo registrado** y solo ve los pedidos de su empresa. Para enviar una solicitud también debe identificarse. Cliente de prueba: `CLI016` · `cliente16@example.invalid`.
+- **Portal mayorista (público).** Al abrir la aplicación se muestra el catálogo. En **Mis pedidos** hay tres opciones:
+  - **Consulta rápida de pedido:** sin registrarse, con el código del pedido (ej. `PED036`). Muestra estado, fechas y productos, sin datos del cliente ni importes.
+  - **Ingreso de cliente:** código de cliente + **correo o teléfono** registrado. Solo muestra los pedidos de esa empresa. Prueba: `CLI016` con `000-000-016` o `cliente16@example.invalid`.
+  - **Registro de cliente nuevo:** razón social, ciudad y teléfono (correo opcional). El sistema asigna el siguiente código (`CLI021`, …) y abre la sesión del cliente.
+  Para enviar una solicitud el cliente debe ingresar o registrarse.
 - **Acceso administrador.** Botón **Acceso administrador** en la barra superior. Usuario de demostración: `admin@norvatex.pe` · contraseña `Norvatex2026`. La sesión dura mientras la pestaña esté abierta (sessionStorage) y se cierra con **Cerrar sesión**.
 - **Asistente Norvatex (IA).** El chat del agente de n8n (`modules/assistant.js` y `assistant.css`) se carga **solo** en la vista administrativa y se elimina al cerrar sesión. El portal de clientes no tiene acceso al agente.
 - **Alcance del prototipo.** La validación del acceso ocurre en el navegador (la contraseña se compara por hash SHA-256). En producción se reemplaza por un servicio de autenticación real (por ejemplo, Supabase Auth o Microsoft Entra ID) y el webhook de n8n se protege con autenticación.

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { addMovement, addOrder, lineTotals, metrics, orderTotals, saveProduction, stock, updateOrder } from '../modules/domain.js';
+import { addMovement, addOrder, lineTotals, metrics, orderTotals, registerClient, saveProduction, stock, updateOrder } from '../modules/domain.js';
 import { balances, saveFactors } from '../modules/inventory.js';
 import { createRepository, keyFor } from '../modules/repository.js';
 
@@ -185,4 +185,16 @@ test('Fracciona lotes manteniendo la precisión y redondea unidades completas',a
   assert.deepEqual(balanceOf(data),{physical:349.999,reserved:0,available:349.999});
   assert.deepEqual(balanceOf(data,'MP010'),{physical:248,reserved:0,available:248});
   assert.ok(data.movements.filter(m=>m.material==='MP010').every(m=>Number.isInteger(m.quantity)));
+});
+
+test('Registra un cliente nuevo desde el portal con correo opcional',()=>{
+  const data=structuredClone(seed);
+  const client=registerClient(data,{name:'Confecciones Andes',city:'Huancayo',phone:'000-000-021',email:'',date:'2026-12-12'});
+  assert.equal(client.id,'CLI021');
+  assert.equal(client.type,'Nuevo');
+  assert.equal(client.email,'');
+  assert.equal(data.clients.length,seed.clients.length+1);
+  assert.throws(()=>registerClient(data,{name:'confecciones andes',city:'Lima',phone:'000-000-022',date:'2026-12-12'}),/razón social/);
+  assert.throws(()=>registerClient(data,{name:'Otra',city:'Lima',phone:'999888777',date:'2026-12-12'}),/teléfono ficticio/);
+  assert.throws(()=>registerClient(data,{name:'Otra',city:'Lima',phone:'000-000-023',email:'real@gmail.com',date:'2026-12-12'}),/\.invalid/);
 });

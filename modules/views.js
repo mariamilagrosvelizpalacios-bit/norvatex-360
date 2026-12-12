@@ -137,12 +137,40 @@ export function settings(scenario) {
       btn('Restablecer '+(scenario==='demo'?'demostración':'escenario de prueba'),'reset','','danger','refresh')+'</div>');
 }
 export function clientAccess() {
-  return pageHead('Mis pedidos','Consulta el estado de tus solicitudes mayoristas.')+
-    '<section class="panel client-access"><div class="access-intro">'+icon('orders')+'<div><h2>Identifícate para ver tus pedidos</h2>'+
-    '<p>Ingresa tu código de cliente y el correo registrado en Norvatex. Solo verás los pedidos de tu empresa.</p></div></div>'+
+  return pageHead('Mis pedidos','Consulta el estado de tus pedidos o ingresa con tu código de cliente.')+
+    '<div class="access-grid">'+
+    '<section class="panel access-card track-box"><div class="access-intro">'+icon('search')+'<div><h2>Consulta rápida de pedido</h2>'+
+    '<p>Sin registrarte: escribe el código que recibiste al hacer tu pedido.</p></div></div>'+
+    '<div class="inline-form">'+field('Código de pedido',input('order-code','','text','placeholder="Ej. PED036" autocomplete="off"'))+
+    btn('Consultar','track-order','','primary','arrow')+'</div><p class="form-error" role="alert" hidden></p><div class="track-result" aria-live="polite"></div></section>'+
+    '<section class="panel access-card client-access"><div class="access-intro">'+icon('clients')+'<div><h2>Ingresa como cliente</h2>'+
+    '<p>Verás el historial completo de tu empresa y podrás enviar nuevas solicitudes.</p></div></div>'+
     '<div class="form-grid">'+field('Código de cliente',input('client-code','','text','placeholder="Ej. CLI016" autocomplete="off"'))+
-    field('Correo registrado',input('client-email','','email','placeholder="correo@empresa.com" autocomplete="email"'))+'</div>'+
+    field('Correo o teléfono registrado',input('client-contact','','text','placeholder="correo o 000-000-016" autocomplete="off"'))+'</div>'+
     '<p class="form-error" role="alert" hidden></p>'+
     '<div class="access-actions">'+btn('Ver mis pedidos','client-verify','','primary','arrow')+
-    '<small class="login-hint">Prototipo académico · cliente de prueba: <b>CLI016</b> · <b>cliente16@example.invalid</b></small></div></section>';
+    '<small class="login-hint">Prueba: <b>CLI016</b> con <b>000-000-016</b> o <b>cliente16@example.invalid</b></small></div>'+
+    '<div class="register-cta"><span>¿Primera vez con Norvatex?</span>'+btn('Registrarme como cliente','client-register','','secondary','plus')+'</div></section>'+
+    '</div>';
+}
+const trackSteps = ['Recibido','Confirmado','En producción','Listo para entrega','Entregado'];
+export function trackResult(order) {
+  if (!order) return '<p class="empty">No encontramos ese código de pedido. Revisa que esté escrito como PED036.</p>';
+  const current = trackSteps.indexOf(order.status);
+  const steps = order.status==='Cancelado'
+    ? '<p class="track-cancel">Este pedido fue cancelado. Si tienes dudas, comunícate con tu asesor comercial.</p>'
+    : '<ol class="track-steps">'+trackSteps.map((s,i)=>'<li class="'+(i<current?'done':i===current?'current':'')+'"><i></i><span>'+e(s)+'</span></li>').join('')+'</ol>';
+  return '<div class="track-card"><div class="track-head">'+code(order.id)+badge(order.status)+'</div>'+steps+
+    '<div class="detail-grid"><div><small>Fecha de solicitud</small><strong>'+e(shortDate(order.date))+'</strong></div>'+
+    '<div><small>Entrega estimada</small><strong>'+e(shortDate(order.due))+'</strong></div></div>'+
+    '<ul class="track-lines">'+order.lines.map(l=>'<li>'+e(l.name)+' · '+e(l.color)+' · '+num(l.rolls)+' rollo'+(l.rolls===1?'':'s')+'</li>').join('')+'</ul>'+
+    '<small class="login-hint">Por seguridad, la consulta rápida no muestra datos del cliente ni importes.</small></div>';
+}
+export function registerForm() {
+  return '<p class="muted">Regístrate para enviar solicitudes y ver el historial de tus pedidos. Te asignaremos un código de cliente.</p>'+
+    '<div class="form-grid">'+field('Razón social',input('name','','text','required placeholder="Ej. Confecciones Andes"'))+
+    field('Ciudad o departamento',input('city','','text','required placeholder="Ej. Lima"'))+
+    field('Teléfono',input('phone','','tel','required placeholder="000-000-021"'))+
+    field('Correo (opcional)',input('email','','email','placeholder="empresa@example.invalid"'))+'</div>'+
+    '<small class="login-hint">Prototipo académico: usa datos ficticios (teléfono 000-000-000 y correo .invalid).</small>';
 }
